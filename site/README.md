@@ -64,15 +64,15 @@ Fonts and SIL Open Font License notices live under `static/fonts/`.
 ## GitHub Pages
 
 [Release Basis](../.github/workflows/pages.yml) checks hourly at minute 37.
-It simulates Wolfi upgrades and package installation in the pinned base.
-The last deployed `build-inputs.txt` records the refresh day, main commit
-and hash of the package plan. A matching scheduled check skips all builds,
+The planning job calls `mise run refresh` to simulate Wolfi upgrades and
+package installation in the pinned base. The deployed `build-inputs.json`
+records the commit, package fingerprint, check time, decision, reason and
+latest image build time. A matching scheduled check skips all builds,
 uploads and deployment. Missing data or a failed probe triggers a full run.
 The refresh day starts at 04:00 UTC so the first check after that refreshes
 the scans. Pushes to protected `main` and manual runs on `main` always rebuild.
 
-Each matrix job uses
-one release selected by Bake. It checks both JREs, scans both images and
+Each matrix job uses one release selected by Bake. It checks both JREs, scans both images and
 stages a GHCR candidate after verifying the image IDs. Only compact public
 data and registry digests are retained as compressed one-day artifacts.
 Each pair carries its own scanner database timestamps.

@@ -149,6 +149,8 @@ selects the Dockerfile and tags. Run `mise run` to list the tasks.
 | Command | Purpose |
 | --- | --- |
 | `mise run plan` | Print the selected releases, upstream digests and tags. |
+| `mise run fingerprint` | Print the commit, Wolfi package fingerprint and check time as JSON. |
+| `mise run refresh` | Compare the checkout with the last deployment. Print the decision and save it in `dist/refresh.json` without building or publishing. |
 | `mise run tool:test` | Run Go vet and unit tests without Docker. |
 | `mise run tool:build` | Run the unit tests and build `dist/basis` (`basis.exe` on Windows). |
 | `mise run shellcheck` | Lint the Bash launcher and smoke tests. |
@@ -175,8 +177,18 @@ Each suite writes logs and a results CSV under `dist/tests/smoke/` or
 
 ## Rebuild policy
 
+The hourly check covers all images, regardless of local release filters.
+Each Dockerfile mounts its adjacent `wolfi.packages` during the build.
+List one APK package name per line. The ops stage adds the packages in
+`containers/devx/wolfi.ops.packages`. The Go tool simulates upgrades and
+installation in each pinned Wolfi base and hashes the plans with SHA-256.
+Run `mise run refresh` or `docker compose run --rm ops refresh` to see
+whether CI would rebuild. The [publication record](https://transductive.github.io/basis/build-inputs.json)
+updates only after successful deployment. Set `BASIS_SITE_URL` to compare
+against another site. A missing record or failed probe requests a full build.
+
 `mise run build` hashes each resolved Bake target, the selected Dockerfile,
-the shared launcher and ignore rules. It checks both tags and a SHA-256
+package manifest, shared launcher and ignore rules. It checks both tags and a SHA-256
 fingerprint of the platform, runtime configuration and ordered layer IDs.
 A match skips Bake for that target. The first run after 24 hours refreshes
 Wolfi packages without layer cache. Use `mise run rebuild` to force it.

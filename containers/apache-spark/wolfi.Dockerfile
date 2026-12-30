@@ -4,10 +4,10 @@ ARG SPARK_IMAGE
 FROM ${SPARK_IMAGE} AS spark
 
 FROM cgr.dev/chainguard/wolfi-base@sha256:046a67617955321254c25dcffa15f1e0d237249e244286edebf0e3a4ea526a22
-RUN set -eu; \
+RUN --mount=type=bind,source=containers/apache-spark/wolfi.packages,target=/tmp/wolfi.packages \
+    set -eu; \
     apk upgrade --no-cache; \
-    apk add --no-cache bash coreutils findutils procps python-3.12 tini snappy \
-        openjdk-17-default-jvm-headless openjdk-21-jre-headless; \
+    xargs apk add --no-cache < /tmp/wolfi.packages; \
     addgroup -S -g 9999 spark; \
     adduser -S -D -H -u 9999 -G spark -h /home/spark spark; \
     install -d -m 0700 -o spark -g spark /home/spark; \

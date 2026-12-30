@@ -29,7 +29,7 @@ jobs:
       - run: mise run site
       - run: docker compose config --quiet
       - name: Check the hourly Wolfi package probe
-        run: bash ci/refresh.sh
+        run: mise run fingerprint
 
   integration:
     name: Exercise ${{ matrix.engine }}

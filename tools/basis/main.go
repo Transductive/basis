@@ -18,6 +18,13 @@ import (
 
 func main() {
 	log.SetFlags(0)
+	// The hourly check only needs the pinned bases, not a Bake release selection.
+	if len(os.Args) == 2 && (os.Args[1] == "fingerprint" || os.Args[1] == "refresh") {
+		if err := checkRefresh(os.Args[1]); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	tasks := map[string]func([]release) error{
 		"smoke":     func(rs []release) error { return testSuite("smoke", rs) },
 		"cluster":   func(rs []release) error { return testSuite("cluster", rs) },
@@ -33,7 +40,7 @@ func main() {
 		"rebuild":   func(rs []release) error { return build(rs, true) },
 	}
 	if len(os.Args) != 2 || tasks[os.Args[1]] == nil {
-		log.Fatal("usage: basis build|rebuild|smoke|cluster|scan|audit|verify|export|snapshot|bundle|assemble|published")
+		log.Fatal("usage: basis fingerprint|refresh|build|rebuild|smoke|cluster|scan|audit|verify|export|snapshot|bundle|assemble|published")
 	}
 	plan, err := output("docker", "buildx", "bake", "--print")
 	if err != nil {

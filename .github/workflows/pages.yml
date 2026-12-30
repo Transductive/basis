@@ -19,38 +19,26 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      pages: read
     outputs:
       matrix: ${{ steps.bake.outputs.matrix }}
-      build: ${{ steps.refresh.outputs.build }}
-      inputs: ${{ steps.probe.outputs.inputs }}
+      build: ${{ fromJSON(steps.refresh.outputs.inputs).rebuild }}
+      inputs: ${{ steps.refresh.outputs.inputs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - id: probe
-        name: Resolve Wolfi package versions without installing them
-        run: |
-          if inputs=$(timeout 120 bash ci/refresh.sh); then
-            echo "inputs=$inputs" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::Package check failed. Forcing a full build."
-          fi
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        with:
+          version: 2026.11.5
+          cache: false
       - id: refresh
-        name: Compare against the last deployed build
+        name: Compare Wolfi packages against the last deployed build
         env:
-          GH_TOKEN: ${{ github.token }}
-          INPUTS: ${{ steps.probe.outputs.inputs }}
+          BASIS_SITE_URL: ${{ vars.BASIS_SITE_URL }}
         run: |
-          build=true
-          if [[ $GITHUB_EVENT_NAME == schedule && -n $INPUTS ]] &&
-             url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url) &&
-             previous=$(curl -fsSL --max-time 20 "${url%/}/build-inputs.txt") &&
-             [[ $INPUTS == "$previous" ]]; then
-            build=false
-            echo "Unchanged commit and Wolfi packages. Today's scan is current." >> "$GITHUB_STEP_SUMMARY"
-          fi
-          echo "build=$build" >> "$GITHUB_OUTPUT"
+          mise run refresh
+          echo "inputs=$(cat dist/refresh.json)" >> "$GITHUB_OUTPUT"
+          jq -r '"Rebuild = \(.rebuild) (\(.reason))"' dist/refresh.json >> "$GITHUB_STEP_SUMMARY"
       - id: bake
         name: Resolve release matrix from Bake
         run: |
@@ -189,7 +177,8 @@ jobs:
           test -s site/public/index.html
           test -s site/public/scan.json
           test -s site/public/sitemap.xml
-          printf '%s\n' "$BUILD_INPUTS" > site/public/build-inputs.txt
+          jq --argjson record "$BUILD_INPUTS" '$record + {lastBuilt: ([.Releases[].Built] | max)}' \
+            site/public/scan.json > site/public/build-inputs.json
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site/public

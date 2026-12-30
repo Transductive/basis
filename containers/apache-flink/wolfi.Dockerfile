@@ -6,10 +6,10 @@ FROM ${FLINK_IMAGE} AS flink
 
 FROM cgr.dev/chainguard/wolfi-base@sha256:046a67617955321254c25dcffa15f1e0d237249e244286edebf0e3a4ea526a22
 # Apache's entrypoint expects jemalloc under the Debian multiarch path.
-RUN set -eu; \
+RUN --mount=type=bind,source=containers/apache-flink/wolfi.packages,target=/tmp/wolfi.packages \
+    set -eu; \
     apk upgrade --no-cache; \
-    apk add --no-cache bash coreutils findutils gettext-envsubst libjemalloc2 \
-        openjdk-17-default-jvm-headless openjdk-21-jre-headless procps snappy; \
+    xargs apk add --no-cache < /tmp/wolfi.packages; \
     addgroup -S -g 9999 flink; \
     adduser -S -D -H -u 9999 -G flink -h /home/flink flink; \
     install -d -m 0700 -o flink -g flink /home/flink; \
