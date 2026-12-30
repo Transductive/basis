@@ -1,0 +1,34 @@
+# Apache supplies the installed distribution and its Docker entrypoint.
+FROM docker.io/apache/flink:2.4.0-java21@sha256:19cf676469fd60b80d01be079782667c96ae4311903a3bad8455cf21983c0783 AS flink
+
+FROM cgr.dev/chainguard/wolfi-base@sha256:046a67617955321254c25dcffa15f1e0d237249e244286edebf0e3a4ea526a22
+# Apache's entrypoint expects jemalloc under the Debian multiarch path.
+RUN set -eu; \
+    apk upgrade --no-cache; \
+    apk add --no-cache bash coreutils findutils gettext-envsubst libjemalloc2 \
+        openjdk-21-default-jvm-headless procps snappy; \
+    addgroup -S -g 9999 flink; \
+    adduser -S -D -H -u 9999 -G flink -h /home/flink flink; \
+    install -d -m 0700 -o flink -g flink /home/flink; \
+    find /usr -type f -perm /6000 -exec chmod ug-s {} +; \
+    libdir="/usr/lib/$(uname -m)-linux-gnu"; \
+    mkdir -p "$libdir"; \
+    test -f /usr/lib/libjemalloc.so.2; \
+    ln -s /usr/lib/libjemalloc.so.2 "$libdir/libjemalloc.so"
+
+ENV FLINK_HOME=/opt/flink JAVA_HOME=/usr/lib/jvm/default-jvm HOME=/home/flink
+ENV PATH="${FLINK_HOME}/bin:${PATH}"
+WORKDIR /opt/flink
+COPY --from=flink --chown=0:0 --chmod=0755 /docker-entrypoint.sh /docker-entrypoint.sh
+COPY --from=flink --chown=0:0 --chmod=go-w /opt/flink/ ./
+
+# Allow entrypoint config updates, log writes and new plugin links. The sticky
+# bit protects existing root-owned plugin directories against replacement.
+RUN chown -R flink:flink conf log && \
+    chgrp flink plugins && chmod 1775 plugins && \
+    install -m 0600 -o flink -g flink /dev/null "$HOME/.flink-sql-history"
+
+USER 9999:9999
+EXPOSE 6123 8081
+ENTRYPOINT ["/docker-entrypoint.sh"]
+CMD ["help"]

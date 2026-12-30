@@ -1,4 +1,16 @@
 group "default" {
+  targets = ["flink-jvm"]
+}
+
+target "flink-jvm" {
+  dockerfile = "containers/apache-flink/wolfi.Dockerfile"
+  tags = [
+    "basis/flink-jvm:2.4.0-java21-wolfi",
+    "basis/flink-jvm:s240-j21-wolfi",
+  ]
+}
+
+group "legacy" {
   targets = ["spark3", "spark4", "flink1", "flink2"]
 }
 
