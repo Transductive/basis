@@ -6,7 +6,7 @@ from the repository root after reviewing the configuration. Docker tests
 require a Linux builder with Buildx Bake. The Go runner uses the standard
 library. Zola, ShellCheck, Trivy, Dive and OSV-Scanner are pinned on their respective tasks.
 
-Open a pull request into `main`. The required `Basis checks` job runs with read-only permissions. Resolve review conversations before squash merging. Only protected main publishes images and Pages.
+Open a pull request into `main`. The required `Basis checks`, `Exercise flink` and `Exercise spark` jobs run with read-only permissions. They check the repository and verify one release per engine on Linux. Resolve review conversations before squash merging. Only protected main publishes images and Pages.
 
 ## Choose a check
 

@@ -24,13 +24,14 @@ ENV JAVA_VERSION=17
 ENV PATH="${FLINK_HOME}/bin:${PATH}"
 WORKDIR /opt/flink
 COPY --from=flink --chown=0:0 --chmod=0755 /docker-entrypoint.sh /docker-entrypoint.sh
-# Older releases contain owner-only directories. Normalize modes during COPY.
-COPY --from=flink --chown=0:0 --chmod=u=rwX,go=rX /opt/flink/ ./
-
 # Allow entrypoint config updates, log writes and new plugin links. The sticky
 # bit protects existing root-owned plugin directories against replacement.
+# Normalize owner-only upstream directories in the same layer as the copy.
 ARG FLINK_VERSION
-RUN test -f "lib/flink-dist-$FLINK_VERSION.jar" && \
+RUN --mount=from=flink,source=/opt/flink,target=/mnt/flink \
+    cp -a --no-preserve=ownership /mnt/flink/. ./ && \
+    chmod -R u=rwX,go=rX . && \
+    test -f "lib/flink-dist-$FLINK_VERSION.jar" && \
     install -d -m 0755 -o root -g root usrlib && \
     chown -R flink:flink conf log && \
     chgrp flink plugins && chmod 1775 plugins && \
@@ -42,6 +43,7 @@ LABEL org.opencontainers.image.source="https://github.com/Transductive/basis" \
       org.opencontainers.image.version="${FLINK_VERSION}" \
       org.opencontainers.image.vendor="Transductive"
 USER 9999:9999
+RUN test -r "lib/flink-dist-$FLINK_VERSION.jar" && test -x bin/flink && basis-java true
 EXPOSE 6123 8081
 ENTRYPOINT ["/usr/local/bin/basis-java", "/docker-entrypoint.sh"]
 CMD ["help"]

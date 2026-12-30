@@ -5,7 +5,8 @@ java=$2
 grep -qx 'ID=wolfi' /etc/os-release
 [[ $(id -un) == spark && $(id -u) == 9999 && $(id -g) == 9999 ]]
 [[ -w $HOME && -w $SPARK_HOME/work-dir && ! -w $SPARK_HOME && ! -w /opt/entrypoint.sh ]]
-[[ -z $(find "$SPARK_HOME"/{bin,jars,python} -writable -print -quit) ]]
+writable=$(find "$SPARK_HOME"/{bin,jars,python} -writable -print -quit)
+[[ -z $writable ]]
 [[ $JAVA_VERSION == "$java" && $JAVA_HOME == "/usr/lib/jvm/java-$java-openjdk" ]]
 java -version 2>&1 | grep -F "version \"$java."
 [[ -z $(JAVA_VERSION=21 basis-java true 2>&1) ]]
