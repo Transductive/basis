@@ -63,7 +63,8 @@ Fonts and SIL Open Font License notices live under `static/fonts/`.
 
 ## GitHub Pages
 
-[Release Basis](../.github/workflows/pages.yml) checks hourly at minute 37.
+[Release Basis](../.github/workflows/pages.yml) checks every 15 minutes,
+at minutes 7, 22, 37 and 52 of each hour.
 The planning job calls `mise run refresh` to simulate Wolfi upgrades and
 package installation in the pinned base. The deployed `build-inputs.json`
 records the commit, package fingerprint, check time, decision, reason and
