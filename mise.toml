@@ -37,6 +37,12 @@ description = "Build and run WordCount with a JobManager and a TaskManager"
 depends = ["build"]
 run = "pwsh -NoProfile -File tests/smoke.ps1 -Cluster"
 
+[tasks.scan]
+description = "Compare local image sizes and CVEs against the pinned Apache Flink image"
+depends = ["build"]
+tools = { trivy = "0.77.0" }
+run = "pwsh -NoProfile -File tools/scan.ps1"
+
 [tasks.export]
 description = "Write an OCI archive to dist/flink-jvm.tar"
 depends = ["check"]
