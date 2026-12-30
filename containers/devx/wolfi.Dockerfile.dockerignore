@@ -1,2 +1,4 @@
 **
 !mise.toml
+!containers/devx/wolfi.packages
+!containers/devx/wolfi.ops.packages

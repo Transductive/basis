@@ -21,7 +21,17 @@ run = "go build -o ./dist/ ./tools/basis"
 [tasks.shellcheck]
 description = "Lint the shared Java launcher and Bash tests"
 tools = { shellcheck = "0.12.0" }
-run = "shellcheck containers/basis-java.sh tests/flink-smoke.sh tests/spark-smoke.sh ci/verify.sh ci/registry.sh ci/refresh.sh"
+run = "shellcheck containers/basis-java.sh tests/flink-smoke.sh tests/spark-smoke.sh ci/verify.sh ci/registry.sh"
+
+[tasks.fingerprint]
+description = "Resolve the pinned Wolfi package plans and print the release inputs"
+depends = ["tool:build"]
+run = '"./dist/basis" fingerprint'
+
+[tasks.refresh]
+description = "Decide whether to rebuild against the last published inputs"
+depends = ["tool:build"]
+run = '"./dist/basis" refresh'
 
 [tasks.check]
 description = "Lint Bash and check the Wolfi Dockerfiles and Bake configuration"

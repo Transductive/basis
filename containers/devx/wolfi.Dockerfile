@@ -5,7 +5,8 @@ FROM cgr.dev/chainguard/wolfi-base@sha256:046a67617955321254c25dcffa15f1e0d23724
 COPY --from=mise /usr/local/bin/mise /usr/local/bin/mise
 ARG BASIS_UID=1000
 ARG BASIS_GID=1000
-RUN apk upgrade --no-cache && apk add --no-cache bash ca-certificates coreutils curl git libstdc++ xz unzip && \
+RUN --mount=type=bind,source=containers/devx/wolfi.packages,target=/tmp/wolfi.packages \
+    apk upgrade --no-cache && xargs apk add --no-cache < /tmp/wolfi.packages && \
     addgroup -g "$BASIS_GID" basis && adduser -D -u "$BASIS_UID" -G basis basis && \
     install -d -o basis -g basis /workspace /home/basis/.cache
 ENV HOME=/home/basis MISE_TRUSTED_CONFIG_PATHS=/workspace MISE_YES=1
@@ -19,5 +20,6 @@ CMD ["default"]
 
 FROM dev AS ops
 USER root
-RUN apk add --no-cache docker-cli docker-cli-buildx && docker buildx version
+RUN --mount=type=bind,source=containers/devx/wolfi.ops.packages,target=/tmp/wolfi.packages \
+    xargs apk add --no-cache < /tmp/wolfi.packages && docker buildx version
 USER basis

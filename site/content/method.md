@@ -15,7 +15,9 @@ Changing the operating system can change the reported OS findings. Vulnerabiliti
 
 GitHub Actions checks Wolfi package versions every hour at minute 37. A change triggers the full build, test and scan matrix. We also rebuild daily for fresh advisory data and on every merge to `main`.
 
-Run `docker compose run --rm ops build` frequently. Basis hashes the resolved build target, Dockerfile, ignore rules and launcher. It checks both tags and compares the platform, ordered filesystem layer hashes and runtime configuration with the last successful build. A new provenance timestamp alone leaves that fingerprint unchanged.
+Run `docker compose run --rm ops refresh` to compare your checkout and Wolfi package plans with the last deployment. This prints the decision and its reason without starting a build.
+
+For local builds, `docker compose run --rm ops build` hashes the resolved build target, Dockerfile, package manifest, ignore rules and launcher. It checks both tags and compares the platform, ordered filesystem layer hashes and runtime configuration with the last successful build. A new provenance timestamp alone leaves that fingerprint unchanged.
 
 An unchanged local build is reused for up to 24 hours. The next run refreshes Wolfi packages without cached layers. Use `docker compose run --rm ops rebuild` to force a refresh earlier. Upstream digest changes require updating the build definition.
 

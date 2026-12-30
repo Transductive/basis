@@ -1,0 +1,9 @@
+bash
+coreutils
+findutils
+gettext-envsubst
+libjemalloc2
+openjdk-17-default-jvm-headless
+openjdk-21-jre-headless
+procps
+snappy

@@ -1,0 +1,9 @@
+bash
+coreutils
+findutils
+procps
+python-3.12
+tini
+snappy
+openjdk-17-default-jvm-headless
+openjdk-21-jre-headless

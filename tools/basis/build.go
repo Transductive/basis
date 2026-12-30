@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -25,8 +26,8 @@ type buildState struct {
 func (r release) inputs() (string, error) {
 	h := sha256.New()
 	fmt.Fprintln(h, r.plan, os.Getenv("DOCKER_DEFAULT_PLATFORM"), os.Getenv("BUILDX_BUILDER"))
-	// Keep the only local COPY input in sync with .dockerignore.
-	for _, path := range []string{r.dockerfile, ".dockerignore", "containers/basis-java.sh"} {
+	manifest := filepath.Join(filepath.Dir(r.dockerfile), "wolfi.packages")
+	for _, path := range []string{r.dockerfile, manifest, ".dockerignore", "containers/basis-java.sh"} {
 		data, err := os.ReadFile(path)
 		if err != nil {
 			return "", err

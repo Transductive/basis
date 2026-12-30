@@ -1,0 +1,8 @@
+bash
+ca-certificates
+coreutils
+curl
+git
+libstdc++
+xz
+unzip
