@@ -21,7 +21,7 @@ run = "go build -o ./dist/ ./tools/basis"
 [tasks.shellcheck]
 description = "Lint the shared Java launcher and Bash tests"
 tools = { shellcheck = "0.12.0" }
-run = "shellcheck containers/basis-java.sh tests/flink-smoke.sh tests/spark-smoke.sh"
+run = "shellcheck containers/basis-java.sh tests/flink-smoke.sh tests/spark-smoke.sh ci/verify.sh ci/registry.sh"
 
 [tasks.check]
 description = "Lint Bash and check the Wolfi Dockerfiles and Bake configuration"
@@ -89,3 +89,20 @@ description = "Verify every release and rebuild the site with fresh scan results
 depends = ["test", "scan", "audit"]
 tools = { zola = "0.23.6" }
 run = ['"./dist/basis" snapshot', "zola --root site build"]
+
+[tasks."ci:bundle"]
+description = "Validate one tested and scanned release and write its public data"
+depends = ["tool:build"]
+run = '"./dist/basis" bundle'
+
+[tasks."ci:assemble"]
+description = "Check a complete set of verified matrix results and render the site"
+depends = ["tool:build"]
+tools = { zola = "0.23.6" }
+run = ['"./dist/basis" assemble', "zola --root site build"]
+
+[tasks."ci:published"]
+description = "Render the complete matrix with verified GHCR receipts"
+depends = ["tool:build"]
+tools = { zola = "0.23.6" }
+run = ['"./dist/basis" published', 'zola --root site build --base-url "$PAGES_URL"']

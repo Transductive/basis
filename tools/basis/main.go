@@ -19,18 +19,21 @@ import (
 func main() {
 	log.SetFlags(0)
 	tasks := map[string]func([]release) error{
-		"smoke":    func(rs []release) error { return testSuite("smoke", rs) },
-		"cluster":  func(rs []release) error { return testSuite("cluster", rs) },
-		"scan":     scan,
-		"verify":   verify,
-		"export":   export,
-		"snapshot": snapshot,
-		"audit":    audit,
-		"build":    func(rs []release) error { return build(rs, false) },
-		"rebuild":  func(rs []release) error { return build(rs, true) },
+		"smoke":     func(rs []release) error { return testSuite("smoke", rs) },
+		"cluster":   func(rs []release) error { return testSuite("cluster", rs) },
+		"scan":      scan,
+		"verify":    verify,
+		"export":    export,
+		"snapshot":  snapshot,
+		"bundle":    func(rs []release) error { return collect(rs, true) },
+		"assemble":  func(rs []release) error { return assemble(rs, false) },
+		"published": func(rs []release) error { return assemble(rs, true) },
+		"audit":     audit,
+		"build":     func(rs []release) error { return build(rs, false) },
+		"rebuild":   func(rs []release) error { return build(rs, true) },
 	}
 	if len(os.Args) != 2 || tasks[os.Args[1]] == nil {
-		log.Fatal("usage: basis build|rebuild|smoke|cluster|scan|audit|verify|export|snapshot")
+		log.Fatal("usage: basis build|rebuild|smoke|cluster|scan|audit|verify|export|snapshot|bundle|assemble|published")
 	}
 	plan, err := output("docker", "buildx", "bake", "--print")
 	if err != nil {

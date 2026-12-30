@@ -81,5 +81,5 @@ Check disk space before running both tasks. The scanners download databases
 and the audit temporarily exports two Docker archives per release. Use
 one release per job or a larger runner for the full matrix. Fresh hosted
 runners have no previous local build or scan cache. The complete snapshot
-task needs all tested images and reports on one engine. The separate
-[site workflow](../../.github/workflows/pages.yml) only renders the saved data.
+task needs all tested images and reports on one engine. The
+[site workflow](../../.github/workflows/pages.yml) uses native mise on the runner to reduce peak disk use and assembles the compact reports from each release before publishing.

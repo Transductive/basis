@@ -29,6 +29,7 @@ type scanPair struct {
 	Built                                 time.Time
 	Content                               string
 	Publication                           *publication
+	Scanner                               *scannerInfo `json:",omitempty"`
 }
 
 type publication struct {
@@ -110,11 +111,35 @@ func publicImage(path, id, mb string) (scanImage, error) {
 }
 
 // Check the IDs before replacing the public file.
-func snapshot(rs []release) error {
+func fullMatrix() error {
 	for _, name := range []string{"FLINK_VERSION", "FLINK_RELEASES", "SPARK_VERSION", "SPARK_RELEASES"} {
 		if os.Getenv(name) != "" {
 			return fmt.Errorf("unset %s to refresh the complete site", name)
 		}
+	}
+	return nil
+}
+
+type siteData struct {
+	Scanner  scannerInfo
+	Releases []scanPair
+}
+
+type bundle struct {
+	Pair   scanPair
+	Report comparison
+}
+
+func snapshot(rs []release) error {
+	if err := fullMatrix(); err != nil {
+		return err
+	}
+	return collect(rs, false)
+}
+
+func collect(rs []release, single bool) error {
+	if single && len(rs) != 1 {
+		return errors.New("select exactly one release to bundle")
 	}
 	if err := verify(rs); err != nil {
 		return err
@@ -123,10 +148,7 @@ func snapshot(rs []release) error {
 	if err != nil {
 		return err
 	}
-	var report struct {
-		Scanner  scannerInfo
-		Releases []scanPair
-	}
+	var report siteData
 	data, err := os.ReadFile("dist/scan/scanner.json")
 	if err != nil {
 		return err
@@ -174,8 +196,24 @@ func snapshot(rs []release) error {
 		if err != nil {
 			return fmt.Errorf("%s audit: %w", r.key(), err)
 		}
+		if single {
+			pair.Scanner = &report.Scanner
+			pair.Publication = nil
+			if err := os.MkdirAll("dist/bundles", 0755); err != nil {
+				return err
+			}
+			data, err := json.Marshal(bundle{pair, reports[r.key()]})
+			if err != nil {
+				return err
+			}
+			return os.WriteFile("dist/bundles/"+r.key()+".json", data, 0644)
+		}
 		report.Releases = append(report.Releases, pair)
 	}
+	return writeSite(report, reports)
+}
+
+func writeSite(report siteData, reports map[string]comparison) error {
 	for _, dir := range []string{"site/static/reports", "site/content/reports"} {
 		if err := os.MkdirAll(dir, 0755); err != nil {
 			return err
@@ -187,9 +225,79 @@ func snapshot(rs []release) error {
 		}
 	}
 	slices.SortFunc(report.Releases, newestFirst)
-	data, err = json.MarshalIndent(report, "", "  ")
+	data, err := json.MarshalIndent(report, "", "  ")
 	if err != nil {
 		return err
 	}
 	return os.WriteFile("site/static/scan.json", append(data, '\n'), 0644)
+}
+
+// Consume only the current workflow's compact, verified bundles. This step
+// needs the Bake plan but no Docker images or scanner databases.
+func assemble(rs []release, published bool) error {
+	if err := fullMatrix(); err != nil {
+		return err
+	}
+	files, err := os.ReadDir("dist/bundles")
+	if err != nil {
+		return err
+	}
+	if len(files) != len(rs) {
+		return fmt.Errorf("expected %d release bundles, found %d", len(rs), len(files))
+	}
+	var site siteData
+	reports := map[string]comparison{}
+	for _, r := range rs {
+		data, err := os.ReadFile("dist/bundles/" + r.key() + ".json")
+		if err != nil {
+			return err
+		}
+		var b bundle
+		if err := json.Unmarshal(data, &b); err != nil {
+			return err
+		}
+		if err := b.validate(r, published); err != nil {
+			return fmt.Errorf("%s: %w", r.key(), err)
+		}
+		p := b.Pair
+		if site.Scanner.Version == "" {
+			site.Scanner = *p.Scanner
+		}
+		if site.Scanner.Version != p.Scanner.Version {
+			return errors.New("inconsistent Trivy versions")
+		}
+		if published {
+			p.Tag = "ghcr.io/transductive/" + r.image
+			p.Alias = "ghcr.io/transductive/" + r.alias
+		}
+		site.Releases = append(site.Releases, p)
+		reports[r.key()] = b.Report
+	}
+	return writeSite(site, reports)
+}
+
+func (b bundle) validate(r release, published bool) error {
+	p, d := b.Pair, b.Report
+	if p.Key != r.key() || p.Engine != r.engine || p.Version != r.version || p.Source != r.upstream || p.Repository != r.repository || p.Tag != r.image || p.Alias != r.alias || p.Platform != "linux/amd64" {
+		return errors.New("unexpected image or upstream reference")
+	}
+	if p.Scanner == nil || p.Scanner.Version == "" || p.Scanner.JavaDB.UpdatedAt == "" || p.Scanner.VulnerabilityDB.UpdatedAt == "" || p.Built.IsZero() || p.Apache.Scanned.IsZero() || p.Basis.Scanned.IsZero() || d.Apache.OSVScanned.IsZero() || d.Basis.OSVScanned.IsZero() {
+		return errors.New("missing scan metadata")
+	}
+	valid := regexp.MustCompile("^sha256:[a-f0-9]{64}$")
+	if !valid.MatchString(p.Apache.ID) || !valid.MatchString(p.Basis.ID) || !valid.MatchString(p.Content) || len(d.Apache.Layers) == 0 || len(d.Basis.Layers) == 0 {
+		return errors.New("missing image identity or layers")
+	}
+	if len(d.CVEs.Both)+len(d.CVEs.UpstreamOnly) != p.Apache.Counts["Distinct CVEs"] || len(d.CVEs.Both)+len(d.CVEs.BasisOnly) != p.Basis.Counts["Distinct CVEs"] || len(d.OSV.Both)+len(d.OSV.UpstreamOnly) != d.Apache.OSVCount || len(d.OSV.Both)+len(d.OSV.BasisOnly) != d.Basis.OSVCount {
+		return errors.New("report counts disagree")
+	}
+	if published {
+		if p.Publication == nil {
+			return errors.New("missing publication")
+		}
+		if got, err := receipt(*p.Publication, p.Content); err != nil || got == nil {
+			return errors.New("invalid or stale publication")
+		}
+	}
+	return nil
 }

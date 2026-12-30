@@ -27,7 +27,8 @@ RUN set -eu; cd "$SPARK_HOME"; \
     test -f "jars/spark-core_2.13-$SPARK_VERSION.jar"; \
     set -- python/lib/py4j-*-src.zip; test -f "$1"; ln -s "/opt/spark/$1" python/lib/py4j.zip; \
     install -d -m 0755 -o spark -g spark work-dir logs work
-LABEL org.opencontainers.image.title="Basis Spark JVM Python 3" \
+LABEL org.opencontainers.image.source="https://github.com/Transductive/basis" \
+      org.opencontainers.image.title="Basis Spark JVM Python 3" \
       org.opencontainers.image.version="${SPARK_VERSION}" \
       org.opencontainers.image.vendor="Transductive"
 WORKDIR /opt/spark/work-dir
