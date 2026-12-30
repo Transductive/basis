@@ -1,5 +1,5 @@
 [tools]
-powershell = "7.6.11"
+go = "1.27.5"
 
 [tasks.default]
 description = "List Basis tasks"
@@ -8,6 +8,15 @@ run = "mise tasks ls"
 [tasks.plan]
 description = "Show selected releases, upstream digests and local tags"
 run = "docker buildx bake --print"
+
+[tasks."tool:test"]
+description = "Unit test the Go runner without Docker"
+run = "go test ./..."
+
+[tasks."tool:build"]
+description = "Test and compile the local Basis runner"
+depends = ["tool:test"]
+run = "go build -o ./dist/ ./tools/basis"
 
 [tasks.shellcheck]
 description = "Lint the Flink JVM launcher and Bash tests"
@@ -35,26 +44,26 @@ depends = ["test:smoke", "test:cluster"]
 
 [tasks."test:smoke"]
 description = "Build and run the offline Flink smoke tests"
-depends = ["build"]
-run = "pwsh -NoProfile -File tests/smoke.ps1"
+depends = ["build", "tool:build"]
+run = '"./dist/basis" smoke'
 
 [tasks."test:cluster"]
 description = "Build and run WordCount with a JobManager and a TaskManager"
-depends = ["build"]
-run = "pwsh -NoProfile -File tests/smoke.ps1 -Cluster"
+depends = ["build", "tool:build"]
+run = '"./dist/basis" cluster'
 
 [tasks.scan]
 description = "Compare local image sizes and CVEs against the pinned Apache Flink image"
-depends = ["build"]
+depends = ["build", "tool:build"]
 tools = { trivy = "0.77.0" }
-run = "pwsh -NoProfile -File tools/scan.ps1"
+run = '"./dist/basis" scan'
 
 [tasks.verify]
 description = "Test both JREs, scan each release and verify image IDs across reports"
 depends = ["test", "scan"]
-run = "pwsh -NoProfile -File tools/verify.ps1"
+run = '"./dist/basis" verify'
 
 [tasks.export]
 description = "Write a versioned OCI archive for each selected image"
-depends = ["check"]
-run = "pwsh -NoProfile -File tools/export.ps1"
+depends = ["check", "tool:build"]
+run = '"./dist/basis" export'

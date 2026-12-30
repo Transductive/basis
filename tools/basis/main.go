@@ -1,0 +1,128 @@
+// Command basis runs the host-side tasks defined in mise.toml.
+package main
+
+import (
+	"encoding/csv"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log"
+	"maps"
+	"os"
+	"os/exec"
+	"regexp"
+	"slices"
+	"strings"
+)
+
+func main() {
+	log.SetFlags(0)
+	tasks := map[string]func([]release) error{
+		"smoke":   func(rs []release) error { return testSuite("smoke", rs) },
+		"cluster": func(rs []release) error { return testSuite("cluster", rs) },
+		"scan":    scan, "verify": verify, "export": export,
+	}
+	if len(os.Args) != 2 || tasks[os.Args[1]] == nil {
+		log.Fatal("usage: basis smoke|cluster|scan|verify|export")
+	}
+	plan, err := output("docker", "buildx", "bake", "--print")
+	if err != nil {
+		log.Fatal(err)
+	}
+	releases, err := parsePlan(plan)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := tasks[os.Args[1]](releases); err != nil {
+		log.Fatal(err)
+	}
+}
+
+type release struct {
+	target, version, upstream, image, alias string
+}
+
+func parsePlan(data string) ([]release, error) {
+	var plan struct {
+		Target map[string]struct {
+			Args map[string]string
+			Tags []string
+		}
+	}
+	if err := json.Unmarshal([]byte(data), &plan); err != nil {
+		return nil, err
+	}
+	if len(plan.Target) == 0 {
+		return nil, fmt.Errorf("Bake selected no releases")
+	}
+	var releases []release
+	valid := regexp.MustCompile("^[0-9]+[.][0-9]+[.][0-9]+$")
+	seen := map[string]bool{}
+	for _, name := range slices.Sorted(maps.Keys(plan.Target)) {
+		t := plan.Target[name]
+		v, up := t.Args["FLINK_VERSION"], t.Args["FLINK_IMAGE"]
+		if !valid.MatchString(v) || seen[v] || up == "" || len(t.Tags) != 2 || t.Tags[0] == t.Tags[1] {
+			return nil, fmt.Errorf("invalid or duplicate Bake target %q", name)
+		}
+		seen[v] = true
+		releases = append(releases, release{name, v, up, t.Tags[0], t.Tags[1]})
+	}
+	return releases, nil
+}
+
+func output(name string, args ...string) (string, error) {
+	data, err := exec.Command(name, args...).Output()
+	if e, ok := err.(*exec.ExitError); ok {
+		return "", fmt.Errorf("%s %s: %w: %s", name, args[0], err, e.Stderr)
+	}
+	return strings.TrimSpace(string(data)), err
+}
+
+func run(w io.Writer, name string, args ...string) error {
+	cmd := exec.Command(name, args...)
+	cmd.Stdout, cmd.Stderr = w, w
+	return cmd.Run()
+}
+
+type image struct {
+	ID, OS, Architecture string
+	Size                 int64
+}
+
+func inspect(ref string) (image, error) {
+	data, err := output("docker", "image", "inspect", "--format", "{{json .}}", ref)
+	if err != nil {
+		return image{}, err
+	}
+	var img image
+	if err := json.Unmarshal([]byte(data), &img); err != nil {
+		return image{}, err
+	}
+	if img.ID == "" || img.Size <= 0 || img.OS == "" || img.Architecture == "" {
+		return image{}, fmt.Errorf("incomplete image metadata for %s", ref)
+	}
+	return img, nil
+}
+
+func exportArgs(rs []release) []string {
+	args := []string{"buildx", "bake", "--jobs", "3"}
+	for _, r := range rs {
+		args = append(args, "--set", r.target+".output=type=oci,dest=dist/flink-jvm-"+r.version+"-wolfi.tar")
+	}
+	return args
+}
+
+func export(rs []release) error {
+	if err := os.MkdirAll("dist", 0755); err != nil {
+		return err
+	}
+	return run(os.Stdout, "docker", exportArgs(rs)...)
+}
+
+func writeCSV(path string, rows [][]string) error {
+	var buf strings.Builder
+	if err := csv.NewWriter(&buf).WriteAll(rows); err != nil {
+		return err
+	}
+	return os.WriteFile(path, []byte(buf.String()), 0644)
+}
