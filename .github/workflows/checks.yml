@@ -28,3 +28,25 @@ jobs:
       - run: mise run check
       - run: mise run site
       - run: docker compose config --quiet
+
+  integration:
+    name: Exercise ${{ matrix.engine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [flink, spark]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        with:
+          version: 2026.11.5
+          cache: false
+      - name: Verify a representative release without registry credentials
+        run: |
+          version=$(docker buildx bake --print | jq -er '[.target[].args.${{ matrix.engine == 'flink' && 'FLINK_VERSION' || 'SPARK_VERSION' }} | strings] | first')
+          export "${{ matrix.engine == 'flink' && 'FLINK_VERSION' || 'SPARK_VERSION' }}=$version"
+          bash ci/verify.sh

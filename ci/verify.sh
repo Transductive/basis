@@ -28,7 +28,15 @@ cleanup() {
 trap cleanup EXIT
 
 space "Build and test" 8192
-mise run test
+if ! mise run test; then
+  for log in dist/tests/*/*.log; do
+    [[ -f $log ]] || continue
+    echo "::group::$log"
+    tail -n 50 "$log"
+    echo "::endgroup::"
+  done
+  exit 1
+fi
 docker builder prune --all --force
 space "Trivy" 5632
 mise run --skip-deps scan
