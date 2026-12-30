@@ -15,7 +15,9 @@ as an unprivileged user, then compare both images with the same scanner.
 ## Releases
 
 [GitHub Actions](https://github.com/Transductive/basis/actions/workflows/pages.yml)
-checks each release on its own Linux runner. The [scan site](https://transductive.github.io/basis/)
+checks for Wolfi package updates every hour at minute 37. Changes trigger
+the full release matrix, with a daily refresh for new advisories. Pushes to
+`main` and manual runs always rebuild. The [scan site](https://transductive.github.io/basis/)
 updates after all images pass their tests and scans and the tag digests are verified.
 A successful scan can have findings. Review the package breakdown before use.
 

@@ -5,7 +5,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '37 4 * * *'
+    - cron: '37 * * * *'
 
 permissions: {}
 
@@ -19,12 +19,38 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      pages: read
     outputs:
       matrix: ${{ steps.bake.outputs.matrix }}
+      build: ${{ steps.refresh.outputs.build }}
+      inputs: ${{ steps.probe.outputs.inputs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - id: probe
+        name: Resolve Wolfi package versions without installing them
+        run: |
+          if inputs=$(timeout 120 bash ci/refresh.sh); then
+            echo "inputs=$inputs" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Package check failed. Forcing a full build."
+          fi
+      - id: refresh
+        name: Compare against the last deployed build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUTS: ${{ steps.probe.outputs.inputs }}
+        run: |
+          build=true
+          if [[ $GITHUB_EVENT_NAME == schedule && -n $INPUTS ]] &&
+             url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url) &&
+             previous=$(curl -fsSL --max-time 20 "${url%/}/build-inputs.txt") &&
+             [[ $INPUTS == "$previous" ]]; then
+            build=false
+            echo "Unchanged commit and Wolfi packages. Today's scan is current." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
       - id: bake
         name: Resolve release matrix from Bake
         run: |
@@ -37,6 +63,7 @@ jobs:
   release:
     name: Verify ${{ matrix.key }}
     needs: plan
+    if: needs.plan.outputs.build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -84,6 +111,7 @@ jobs:
   tools:
     name: Verify developer images
     needs: plan
+    if: needs.plan.outputs.build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
@@ -115,7 +143,7 @@ jobs:
           overwrite: true
 
   publish:
-    needs: [release, tools]
+    needs: [plan, release, tools]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -154,12 +182,14 @@ jobs:
       - name: Render the site with registry receipts
         env:
           PAGES_URL: ${{ steps.pages.outputs.base_url }}
+          BUILD_INPUTS: ${{ needs.plan.outputs.inputs }}
         run: |
           test -n "$PAGES_URL"
           mise run ci:published
           test -s site/public/index.html
           test -s site/public/scan.json
           test -s site/public/sitemap.xml
+          printf '%s\n' "$BUILD_INPUTS" > site/public/build-inputs.txt
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site/public
