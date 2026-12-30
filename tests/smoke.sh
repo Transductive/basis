@@ -4,6 +4,7 @@ set -euo pipefail
 trap 'echo "Failed at line $LINENO: $BASH_COMMAND" >&2' ERR
 
 version=$1
+expected_java=$2
 grep -qx 'ID=wolfi' /etc/os-release
 [[ $(id -un) == flink && $(id -u) == 9999 && $(id -g) == 9999 ]]
 
@@ -11,7 +12,7 @@ grep -qx 'ID=wolfi' /etc/os-release
 # across all of /usr as root. Here we inspect what the runtime can traverse.
 privileged=$(find /usr -type d ! -readable -prune -o -type f -perm /6000 -print -quit)
 [[ -z "$privileged" ]]
-[[ ! -w "$FLINK_HOME" && ! -w /docker-entrypoint.sh ]]
+[[ ! -w "$FLINK_HOME" && ! -w /docker-entrypoint.sh && ! -w /usr/local/bin/basis-java ]]
 [[ -w "$FLINK_HOME/conf" && -w "$FLINK_HOME/log" ]]
 [[ -f "$FLINK_HOME/lib/flink-dist-$version.jar" ]]
 writable=$(find "$FLINK_HOME"/{bin,lib,opt} -writable -print -quit)
@@ -21,7 +22,19 @@ writable=$(find "$FLINK_HOME"/{bin,lib,opt} -writable -print -quit)
 [[ -w "$HOME/.flink-sql-history" ]]
 
 [[ -f "$FLINK_HOME/lib/flink-scala_2.12-$version.jar" ]]
-java -version 2>&1 | grep -F 'version "21.'
+[[ $JAVA_VERSION == "$expected_java" && $JAVA_HOME == "/usr/lib/jvm/java-$expected_java-openjdk" ]]
+[[ $(command -v java) == "$JAVA_HOME/bin/java" ]]
+java -version 2>&1 | grep -F "version \"$expected_java."
+[[ -z $(JAVA_VERSION=17 basis-java true 2>&1) ]]
+warning=$(JAVA_VERSION=21 basis-java true 2>&1)
+[[ $warning == *"Java 21 support is experimental in Apache Flink $version."* ]]
+[[ $warning == *'flink-docs-release-2.4/'* ]]
+if JAVA_VERSION=11 basis-java true 2>/dev/null; then
+    echo 'Unsupported Java version was accepted' >&2
+    exit 1
+else
+    [[ $? == 64 ]]
+fi
 java -cp "$FLINK_HOME/lib/*" scala.tools.nsc.Main -version 2>&1 | grep -F 'version 2.12.'
 flink --version | grep -F "Version: $version"
 

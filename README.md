@@ -1,10 +1,10 @@
 # Basis
 
-**Apache Flink on Wolfi, with Java 21 and Scala 2.12.** A Transductive project.
+**Apache Flink on Wolfi, with Java 17, Java 21 and Scala 2.12.** A Transductive project.
 
 The [Dockerfile](containers/apache-flink/wolfi.Dockerfile) copies the installed
 Flink 2.4.0 distribution and entrypoint from `apache/flink:2.4.0-java21`.
-Wolfi supplies Bash, OpenJDK and the native libraries. The image includes
+Wolfi supplies Bash, both OpenJDK runtimes and the native libraries. The image includes
 Apache's CLI, Scala JARs, optional connectors, examples and licenses.
 
 ## Get started
@@ -18,9 +18,27 @@ mise run test
 ```
 
 Mise installs the pinned PowerShell version for the test runner. The test task
-checks the Dockerfile, builds once and runs both suites. The build loads two
-local tags for the same image, `basis/flink-jvm:2.4.0-java21-wolfi` and
-`basis/flink-jvm:s240-j21-wolfi`.
+checks the Bash scripts and Dockerfile, builds once and runs both suites on
+each JRE. The build loads two local tags for the same image,
+`basis/flink-jvm:2.4.0-wolfi` and `basis/flink-jvm:s240-wolfi`.
+
+## Choose a Java runtime
+
+Java 17 is the default. Set `JAVA_VERSION=21` at container startup to opt
+into Java 21. The [Bash launcher](containers/apache-flink/basis-java.sh)
+sets `JAVA_HOME` and `PATH` before handing control to Apache's entrypoint.
+It rejects values other than `17` or `21` and prints a warning to stderr
+for Java 21, following the [Flink 2.4 compatibility guidance](https://nightlies.apache.org/flink/flink-docs-release-2.4/docs/deployment/java_compatibility/#java-21).
+
+```sh
+docker run --rm basis/flink-jvm:2.4.0-wolfi java -version
+docker run --rm -e JAVA_VERSION=21 basis/flink-jvm:2.4.0-wolfi java -version
+```
+
+Set the same value for JobManagers and TaskManagers. Recreate the containers
+to change the runtime. For commands in a running container, use
+`docker exec <container> basis-java flink --version` because Docker exec skips
+the entrypoint. Leave Flink's `env.java.home` unset to use the selected JRE.
 
 ## Tasks
 
@@ -30,7 +48,8 @@ selects the Dockerfile and tags. Run `mise run` to list the tasks.
 | Command | Purpose |
 | --- | --- |
 | `mise run plan` | Print the resolved build target and tags. |
-| `mise run check` | Validate the Dockerfile and Bake configuration. |
+| `mise run shellcheck` | Lint the Bash launcher and smoke tests. |
+| `mise run check` | Run ShellCheck and validate the Dockerfile and Bake configuration. |
 | `mise run build` | Check, build and load the image locally. |
 | `mise run rebuild` | Refresh Wolfi packages with a clean build. |
 | `mise run test` | Run both test suites against a fresh local build. |
@@ -71,5 +90,5 @@ means no matches in this scan.
   warnings for these exports. Use a separate JDK to compile Java applications.
 
 Both input images are pinned by digest. Wolfi's package repositories change
-over time. Update the Apache reference and both Bake tags together when
-upgrading Flink.
+over time. When upgrading Flink, update the Apache reference and both Bake
+tags, then check the new release's Java guidance before changing the warning.

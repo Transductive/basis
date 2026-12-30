@@ -6,7 +6,7 @@ FROM cgr.dev/chainguard/wolfi-base@sha256:046a67617955321254c25dcffa15f1e0d23724
 RUN set -eu; \
     apk upgrade --no-cache; \
     apk add --no-cache bash coreutils findutils gettext-envsubst libjemalloc2 \
-        openjdk-21-default-jvm-headless procps snappy; \
+        openjdk-17-default-jvm-headless openjdk-21-jre-headless procps snappy; \
     addgroup -S -g 9999 flink; \
     adduser -S -D -H -u 9999 -G flink -h /home/flink flink; \
     install -d -m 0700 -o flink -g flink /home/flink; \
@@ -17,6 +17,7 @@ RUN set -eu; \
     ln -s /usr/lib/libjemalloc.so.2 "$libdir/libjemalloc.so"
 
 ENV FLINK_HOME=/opt/flink JAVA_HOME=/usr/lib/jvm/default-jvm HOME=/home/flink
+ENV JAVA_VERSION=17
 ENV PATH="${FLINK_HOME}/bin:${PATH}"
 WORKDIR /opt/flink
 COPY --from=flink --chown=0:0 --chmod=0755 /docker-entrypoint.sh /docker-entrypoint.sh
@@ -28,7 +29,8 @@ RUN chown -R flink:flink conf log && \
     chgrp flink plugins && chmod 1775 plugins && \
     install -m 0600 -o flink -g flink /dev/null "$HOME/.flink-sql-history"
 
+COPY --chown=0:0 --chmod=0755 containers/apache-flink/basis-java.sh /usr/local/bin/basis-java
 USER 9999:9999
 EXPOSE 6123 8081
-ENTRYPOINT ["/docker-entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/basis-java", "/docker-entrypoint.sh"]
 CMD ["help"]
