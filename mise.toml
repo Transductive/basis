@@ -1,0 +1,46 @@
+[tools]
+powershell = "7.6.11"
+
+[tasks.default]
+description = "List Basis tasks"
+run = "mise tasks ls"
+
+[tasks.plan]
+description = "Show the resolved Bake target and local tags"
+run = "docker buildx bake --print"
+
+[tasks.check]
+description = "Check the Wolfi Dockerfile and Bake configuration"
+run = "docker buildx bake --check"
+
+[tasks.build]
+description = "Build flink-jvm and load both tags locally"
+depends = ["check"]
+run = "docker buildx bake --load"
+
+[tasks.rebuild]
+description = "Refresh Wolfi packages and rebuild without cached layers"
+depends = ["check"]
+run = "docker buildx bake --no-cache --load"
+
+[tasks.test]
+description = "Build once and run both Flink test suites"
+depends = ["test:smoke", "test:cluster"]
+
+[tasks."test:smoke"]
+description = "Build and run the offline Flink smoke tests"
+depends = ["build"]
+run = "pwsh -NoProfile -File tests/smoke.ps1"
+
+[tasks."test:cluster"]
+description = "Build and run WordCount with a JobManager and a TaskManager"
+depends = ["build"]
+run = "pwsh -NoProfile -File tests/smoke.ps1 -Cluster"
+
+[tasks.export]
+description = "Write an OCI archive to dist/flink-jvm.tar"
+depends = ["check"]
+run = [
+  "pwsh -NoProfile -Command \"New-Item -ItemType Directory -Force dist | Out-Null\"",
+  "docker buildx bake flink-jvm --set flink-jvm.output=type=oci,dest=dist/flink-jvm.tar",
+]
