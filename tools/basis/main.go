@@ -18,7 +18,7 @@ import (
 
 func main() {
 	log.SetFlags(0)
-	// The hourly check only needs the pinned bases, not a Bake release selection.
+	// The scheduled check only needs the pinned bases.
 	if len(os.Args) == 2 && (os.Args[1] == "fingerprint" || os.Args[1] == "refresh") {
 		if err := checkRefresh(os.Args[1]); err != nil {
 			log.Fatal(err)

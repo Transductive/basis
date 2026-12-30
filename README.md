@@ -15,7 +15,7 @@ as an unprivileged user, then compare both images with the same scanner.
 ## Releases
 
 [GitHub Actions](https://github.com/Transductive/basis/actions/workflows/pages.yml)
-checks for Wolfi package updates every hour at minute 37. Changes trigger
+checks for Wolfi package updates every 15 minutes. Changes trigger
 the full release matrix, with a daily refresh for new advisories. Pushes to
 `main` and manual runs always rebuild. The [scan site](https://transductive.github.io/basis/)
 updates after all images pass their tests and scans and the tag digests are verified.
@@ -177,7 +177,7 @@ Each suite writes logs and a results CSV under `dist/tests/smoke/` or
 
 ## Rebuild policy
 
-The hourly check covers all images, regardless of local release filters.
+The scheduled check covers all images, regardless of local release filters.
 Each Dockerfile mounts its adjacent `wolfi.packages` during the build.
 List one APK package name per line. The ops stage adds the packages in
 `containers/devx/wolfi.ops.packages`. The Go tool simulates upgrades and

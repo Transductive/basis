@@ -24,7 +24,7 @@ type refreshDecision struct {
 }
 
 // The first check after 04:00 UTC refreshes advisory data, even if GitHub
-// delayed or missed the 04:37 run.
+// delayed or missed the first scheduled run.
 func refreshDay(t time.Time) int64 {
 	return t.Add(-4*time.Hour).Unix() / 86400
 }
