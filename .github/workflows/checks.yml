@@ -46,7 +46,10 @@ jobs:
           version: 2026.11.5
           cache: false
       - name: Verify a representative release without registry credentials
+        env:
+          ENGINE: ${{ matrix.engine }}
         run: |
-          version=$(docker buildx bake --print | jq -er '[.target[].args.${{ matrix.engine == 'flink' && 'FLINK_VERSION' || 'SPARK_VERSION' }} | strings] | first')
-          export "${{ matrix.engine == 'flink' && 'FLINK_VERSION' || 'SPARK_VERSION' }}=$version"
+          key="${ENGINE^^}_VERSION"
+          version=$(docker buildx bake --print | jq -er --arg key "$key" '[.target[].args[$key] | strings] | first')
+          export "$key=$version"
           bash ci/verify.sh

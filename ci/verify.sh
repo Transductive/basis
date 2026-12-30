@@ -21,22 +21,23 @@ space() {
 while true; do df -Pm . | awk 'END {print $4}'; sleep 10; done >"$cache/space" &
 monitor=$!
 cleanup() {
+  local status=$? log
   kill "$monitor" 2>/dev/null || true
-  awk 'NR==1 || $1<min {min=$1} END {print "Lowest sampled free space: " min " MiB"}' "$cache/space" >>"$GITHUB_STEP_SUMMARY"
+  awk 'NR==1 || $1<min {min=$1} END {print "Lowest sampled free space: " min " MiB"}' "$cache/space" | tee -a "$GITHUB_STEP_SUMMARY"
   rm -rf -- "$cache"
+  if (( status != 0 )); then
+    for log in dist/tests/*/*.log dist/audit/*/*.log; do
+      [[ -f $log ]] || continue
+      echo "::group::$log"
+      tail -n 50 "$log"
+      echo "::endgroup::"
+    done
+  fi
 }
 trap cleanup EXIT
 
 space "Build and test" 8192
-if ! mise run test; then
-  for log in dist/tests/*/*.log; do
-    [[ -f $log ]] || continue
-    echo "::group::$log"
-    tail -n 50 "$log"
-    echo "::endgroup::"
-  done
-  exit 1
-fi
+mise run test
 docker builder prune --all --force
 space "Trivy" 5632
 mise run --skip-deps scan
