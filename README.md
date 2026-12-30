@@ -31,7 +31,24 @@ FROM basis/spark-jvm-python3:4.1.4
 FROM basis/flink-jvm:2.4.0
 ```
 
-## Get started
+## Get started with Docker Compose
+
+From a trusted checkout, build the [developer images](containers/devx/README.md)
+with Docker Compose and a Linux engine. On native Linux, follow the guide's
+user and socket group setup first. The images provide mise and the project tools.
+
+```sh
+docker compose build dev ops
+docker compose run --rm dev tool:test
+docker compose run --rm -e SPARK_VERSION=4.1.4 ops verify
+```
+
+Use `dev` for Go, ShellCheck and site tasks. Only `ops` mounts the host Docker
+socket. It can control the engine, so review the checkout before running it.
+For the tasks below, replace `mise run` with `docker compose run --rm dev` or
+`docker compose run --rm ops`. Pass version selectors with `-e` before the service.
+
+## Run mise on the host
 
 Install [mise](https://mise.jdx.dev/) and Docker with Buildx and a Linux builder.
 Build the images locally before using them. By default, [Bake](docker-bake.hcl)

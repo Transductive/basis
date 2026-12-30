@@ -1,6 +1,7 @@
 # Contributing to Basis
 
-Use [mise](https://mise.jdx.dev/) for repository tasks. Run `mise install`
+Use the [developer containers](containers/devx/README.md) to run the tasks
+with Docker Compose. For a host [mise](https://mise.jdx.dev/) setup, run `mise install`
 from the repository root after reviewing the configuration. Docker tests
 require a Linux builder with Buildx Bake. The Go runner uses the standard
 library. Zola, ShellCheck, Trivy, Dive and OSV-Scanner are pinned on their respective tasks.

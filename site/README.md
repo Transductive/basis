@@ -55,8 +55,36 @@ On the same runner after full verification and audit, use
 `mise run --skip-deps site:refresh` to incorporate the receipts and recheck
 the local image IDs without another build. Stale or absent records show
 “No publication recorded”. Invalid matching records fail the export.
-Only deploy `site/public/` to the web root after this step. No task pushes
+Only deploy `site/public/` to the web root after this step. No local mise task pushes
 images, schedules builds or deploys the site.
 
 The palette, typography and navigation follow Transductive’s Origin.
 Fonts and SIL Open Font License notices live under `static/fonts/`.
+
+## GitHub Pages
+
+The production address is `https://basis.transductive.io`. The manual
+[Pages workflow](../.github/workflows/pages.yml) builds the saved reports
+on `main` with the socket-free `dev` service. It takes the current site URL
+from GitHub Pages so a project path works before the custom domain is set.
+Only the deploy job can publish. No scanner databases, Docker credentials
+or Cloudflare secrets are needed in this workflow.
+
+1. In the repository's **Settings → Pages**, select **GitHub Actions** as the
+   source. Run **Publish Basis site** on `main` after the verified snapshot
+   is committed. Check the deployment URL from the run.
+2. [Verify the domain](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages)
+   in the owning GitHub organization with GitHub's TXT challenge if needed.
+   Save `basis.transductive.io` under the repository's **Pages → Custom domain**
+   before pointing DNS at GitHub.
+3. For a repository owned by **Transductive**, add a DNS-only CNAME in the
+   Cloudflare `transductive.io` zone with name `basis` and target
+   `transductive.github.io`. Use the actual owner's Pages hostname if ownership
+   changes. Omit the repository path. Leave the other records untouched.
+4. Once GitHub validates DNS and issues a certificate, enable **Enforce HTTPS**.
+   Run the workflow again to regenerate canonical URLs, assets and the sitemap.
+   Check the homepage, one release report, `/scan.json` and `/sitemap.xml`.
+
+Custom [GitHub Pages domains](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
+are configured in repository settings. The Actions publishing method ignores
+a checked-in CNAME file. This workflow makes no DNS changes.

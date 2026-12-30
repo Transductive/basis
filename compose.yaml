@@ -1,0 +1,43 @@
+x-build: &build
+  context: .
+  dockerfile: containers/devx/wolfi.Dockerfile
+  args:
+    BASIS_UID: ${BASIS_UID:-1000}
+    BASIS_GID: ${BASIS_GID:-1000}
+
+services:
+  dev:
+    image: basis/dev:local
+    build:
+      <<: *build
+      target: dev
+    volumes:
+      - .:/workspace
+      - dev-cache:/home/basis/.cache
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  ops:
+    image: basis/ops:local
+    build:
+      <<: *build
+      target: ops
+    environment:
+      # Bind mounts on Docker Desktop can report a different owner to Git.
+      GOFLAGS: -buildvcs=false
+    volumes:
+      - .:/workspace
+      - ops-cache:/home/basis/.cache
+      - type: bind
+        source: ${BASIS_DOCKER_SOCKET:-/var/run/docker.sock}
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: false
+    group_add:
+      - "${BASIS_DOCKER_GID:-0}"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+volumes:
+  dev-cache:
+  ops-cache:

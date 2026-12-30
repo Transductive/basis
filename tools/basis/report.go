@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -119,6 +120,28 @@ func readAudit(img image) (auditSummary, []string, error) {
 type comparison struct {
 	Apache, Basis auditSummary
 	CVEs, OSV     differences
+	OSPackages    []packageFinding
+}
+
+type packageFinding struct {
+	Name            string
+	Upstream, Basis int
+}
+
+func packageFindings(upstream, basis map[string]int) []packageFinding {
+	names := maps.Clone(upstream)
+	if names == nil {
+		names = map[string]int{}
+	}
+	maps.Copy(names, basis)
+	rows := make([]packageFinding, 0, len(names))
+	for name := range names {
+		rows = append(rows, packageFinding{name, upstream[name], basis[name]})
+	}
+	slices.SortFunc(rows, func(a, b packageFinding) int {
+		return cmp.Or(cmp.Compare(max(b.Upstream, b.Basis), max(a.Upstream, a.Basis)), strings.Compare(a.Name, b.Name))
+	})
+	return rows
 }
 
 func reportFor(pair scanPair) (comparison, error) {
@@ -141,6 +164,7 @@ func reportFor(pair scanPair) (comparison, error) {
 		}
 	}
 	result.CVEs = difference(pair.Apache.cves, pair.Basis.cves)
+	result.OSPackages = packageFindings(pair.Apache.osPackageCVEs, pair.Basis.osPackageCVEs)
 	result.OSV = difference(before, after)
 	return result, nil
 }

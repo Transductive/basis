@@ -14,11 +14,12 @@ import (
 
 // Only publish summary fields. Raw Trivy reports can include host and image metadata.
 type scanImage struct {
-	ID      string
-	MB      string
-	Counts  counts
-	Scanned time.Time
-	cves    []string
+	ID            string
+	MB            string
+	Counts        counts
+	osPackageCVEs map[string]int
+	Scanned       time.Time
+	cves          []string
 }
 
 type scanPair struct {
@@ -70,7 +71,8 @@ func publicImage(path, id, mb string) (scanImage, error) {
 	var meta struct {
 		CreatedAt time.Time
 		Results   []struct {
-			Vulnerabilities []struct{ VulnerabilityID string }
+			Class           string
+			Vulnerabilities []struct{ VulnerabilityID, PkgName string }
 		}
 	}
 	if err := json.Unmarshal(data, &meta); err != nil {
@@ -85,14 +87,26 @@ func publicImage(path, id, mb string) (scanImage, error) {
 		}
 	}
 	var cves []string
+	byPackage := map[string]map[string]bool{}
 	for _, result := range meta.Results {
 		for _, v := range result.Vulnerabilities {
-			if strings.HasPrefix(v.VulnerabilityID, "CVE-") {
-				cves = append(cves, v.VulnerabilityID)
+			if !strings.HasPrefix(v.VulnerabilityID, "CVE-") {
+				continue
+			}
+			cves = append(cves, v.VulnerabilityID)
+			if result.Class == "os-pkgs" && v.PkgName != "" {
+				if byPackage[v.PkgName] == nil {
+					byPackage[v.PkgName] = map[string]bool{}
+				}
+				byPackage[v.PkgName][v.VulnerabilityID] = true
 			}
 		}
 	}
-	return scanImage{id, mb, totals, meta.CreatedAt.UTC().Truncate(time.Second), cves}, nil
+	packages := map[string]int{}
+	for name, ids := range byPackage {
+		packages[name] = len(ids)
+	}
+	return scanImage{ID: id, MB: mb, Counts: totals, osPackageCVEs: packages, Scanned: meta.CreatedAt.UTC().Truncate(time.Second), cves: cves}, nil
 }
 
 // Check the IDs before replacing the public file.

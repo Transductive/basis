@@ -1,5 +1,5 @@
-base_url = "/"
+base_url = "https://basis.transductive.io"
 title = "Basis"
 description = "Compare Transductive’s hardened container images with upstream releases by vulnerability count, layer and image size."
-generate_sitemap = false
-generate_robots_txt = false
+generate_sitemap = true
+generate_robots_txt = true

@@ -16,7 +16,7 @@
 {% set path = "static/reports/" ~ r.Key ~ ".json" %}
 {% set diff = load_data(path=path) %}
 <article class="report">
-  <a class="back" href="/{{ r.Engine }}/#{{ r.Key }}">← {{ r.Engine | capitalize }} scans</a>
+  <a class="back" href="{{ config.base_url | safe }}/{{ r.Engine }}/#{{ r.Key }}">← {{ r.Engine | capitalize }} scans</a>
   <header class="intro">
     <h1>{{ r.Engine | capitalize }} <span>{{ r.Version }}</span></h1>
     <p>{{ r.Repository }} · Wolfi · {{ r.Platform }}</p>
@@ -25,8 +25,29 @@
     <p class="pass">Java 17 and 21 passed smoke and cluster tests.</p>
   </header>
   <h2>Trivy CVEs</h2>
-  <p class="note">Trivy {{ report.Scanner.Version }} · <a href="/method/">How we count</a></p>
+  <p class="note">Trivy {{ report.Scanner.Version }} · <a href="{{ config.base_url | safe }}/method/">How we count</a></p>
   {{ <counts r={r} /> }}
+  {% if diff.OSPackages %}
+  {% for pkg in diff.OSPackages %}
+  {% if pkg.Name == "linux-libc-dev" and pkg.Upstream > 0 %}
+  <p>Trivy matched {{ pkg.Upstream }} of the {{ r.Apache.Counts["OS CVEs"] }} upstream OS CVEs to <a href="https://packages.ubuntu.com/jammy/linux-libc-dev"><code>linux-libc-dev</code></a>, the Linux headers package. Containers <a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/">share the host kernel</a>. These package matches alone cannot tell you which kernel vulnerabilities affect your deployment.</p>
+  {% endif %}
+  {% endfor %}
+  <details>
+    <summary>OS packages with findings <sup>{{ diff.OSPackages | length }}</sup><i class="chevron" aria-hidden="true"></i></summary>
+    <p class="note">Each row counts distinct CVEs for one package. A CVE can appear in several rows. Zero means no matches, including when the package is absent.</p>
+    <div class="packages" tabindex="0" role="region" aria-label="OS package comparison">
+      <table>
+        <thead><tr><th>Package</th><th>Upstream</th><th>Basis</th></tr></thead>
+        <tbody>
+          {% for pkg in diff.OSPackages %}
+          <tr><th scope="row">{{ pkg.Name }}</th><td>{{ pkg.Upstream }}</td><td>{{ pkg.Basis }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+  {% endif %}
   {% for scanner in ["CVEs", "OSV"] %}
     {% if scanner == "OSV" %}
       <h2>OSV advisories</h2>
@@ -64,7 +85,7 @@
   <h3>Basis image ID</h3><code>{{ r.Basis.ID }}</code>
   <h3>Runtime fingerprint</h3><code>{{ r.Content }}</code>
   {% if r.Publication %}<h3>Published digest</h3><code>{{ r.Publication.Digest }}</code>{% endif %}
-  <p id="download" class="back"><a href="/reports/{{ r.Key }}.json" download>Download all advisory IDs and layers ↓</a></p>
+  <p id="download" class="back"><a href="{{ config.base_url | safe }}/reports/{{ r.Key }}.json" download>Download all advisory IDs and layers ↓</a></p>
 </article>
-<script src="/basis.js" defer></script>
+<script src="{{ config.base_url | safe }}/basis.js" defer></script>
 {% endblock content %}

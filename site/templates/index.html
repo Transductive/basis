@@ -3,7 +3,7 @@
 {% set report = load_data(path="static/scan.json") %}
 <header class="intro">
   <h1>Basis<span>.</span></h1>
-  <p>Hardened container images on Wolfi. Compare each release with upstream.</p>
+  <p>Hardened container images with <a href="https://github.com/wolfi-dev/os">Wolfi</a>. Compare each release with upstream.</p>
 </header>
 <section class="directory" aria-labelledby="images">
   {% set engines = [x.Engine for x in report.Releases] | unique %}
@@ -14,7 +14,7 @@
     {% set releases = [x for x in report.Releases if x.Engine == engine] %}
     {% set latest = releases | first %}
     <li>
-      <a href="/{{ engine }}/" data-engine="{{ engine }}">
+      <a href="{{ config.base_url | safe }}/{{ engine }}/" data-engine="{{ engine }}">
         <span><strong>{{ family.title }}</strong><code>basis/{{ latest.Repository }}</code></span>
         <span class="version">{{ latest.Version }}<small>{{ releases | length }} {% if releases | length == 1 %}release{% else %}releases{% endif %}</small></span>
         <span aria-hidden="true">→</span>
@@ -23,5 +23,5 @@
     {% endfor %}
   </ul>
 </section>
-<script src="/basis.js" defer></script>
+<script src="{{ config.base_url | safe }}/basis.js" defer></script>
 {% endblock content %}

@@ -4,22 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{{ config.description }}">
+  <link rel="canonical" href="{{ current_url | safe }}">
   <title>{% if page %}{{ page.title }} · {% endif %}Basis · Transductive</title>
-  <link rel="icon" href="/transductive.png">
-  <link rel="stylesheet" href="/basis.css">
+  <link rel="icon" href="{{ config.base_url | safe }}/transductive.png">
+  <link rel="stylesheet" href="{{ config.base_url | safe }}/basis.css">
 </head>
 <body>
   <nav class="site-header" aria-label="Main">
-    <a href="/" {% if not page or page.template == 'family.html' or page.template == 'report.html' %}aria-current="page"{% endif %}>Images</a>
-    <a href="/usage/" {% if page and page.slug == 'usage' %}aria-current="page"{% endif %}>Usage</a>
-    <a href="/method/" {% if page and page.slug == 'method' %}aria-current="page"{% endif %}>Method</a>
-    <a class="wordmark" href="/" aria-label="Basis home">basis<span>.</span></a>
+    <a href="{{ config.base_url | safe }}/" {% if not page or page.template == 'family.html' or page.template == 'report.html' %}aria-current="page"{% endif %}>Images</a>
+    <a href="{{ config.base_url | safe }}/usage/" {% if page and page.slug == 'usage' %}aria-current="page"{% endif %}>Usage</a>
+    <a href="{{ config.base_url | safe }}/method/" {% if page and page.slug == 'method' %}aria-current="page"{% endif %}>Method</a>
+    <a class="wordmark" href="{{ config.base_url | safe }}/" aria-label="Basis home">basis<span>.</span></a>
   </nav>
   <main>{% block content %}{% endblock content %}</main>
   <footer>
     <span>© {{ now() | date(format="%Y") }} <a href="https://github.com/transductive">Transductive</a></span>
     <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a>
-    <a href="/scan.json" download>Scan JSON ↓</a>
+    <a href="{{ config.base_url | safe }}/scan.json" download>Scan JSON ↓</a>
   </footer>
 </body>
 </html>

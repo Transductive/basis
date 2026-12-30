@@ -5,7 +5,7 @@
 {% set releases = [x for x in report.Releases if x.Engine == engine] %}
 {% set latest = releases | first %}
 <header class="intro family">
-  <a class="back" href="/">← All images</a>
+  <a class="back" href="{{ config.base_url | safe }}/">← All images</a>
   <h1>{{ page.title }}<span>.</span></h1>
   <p>{{ page.description }}</p>
   {{ <command r={latest} /> }}
@@ -17,7 +17,7 @@
   </div>
   <div class="scan-meta">
     <span>Trivy {{ report.Scanner.Version }} · <time datetime="{{ latest.Basis.Scanned }}">{{ latest.Basis.Scanned | date(format="%b %d, %Y · %H:%M UTC") }}</time></span>
-    <a href="/method/">How we count</a>
+    <a href="{{ config.base_url | safe }}/method/">How we count</a>
   </div>
   <div class="grid labels" aria-hidden="true"><span>Version</span><span>Distinct CVEs</span><span>Size (MB)</span><span></span></div>
   {% set max_count = 1 %}
@@ -46,12 +46,12 @@
         <p>Alias · {{ r.Alias }}</p>
         {{ <dates r={r} /> }}
         <p class="pass">Smoke and cluster tests passed · {{ r.Platform }}</p>
-        <a class="deep" href="/reports/{{ r.Key | replace(from='.',to='-') }}/">Compare layers and findings →</a>
+        <a class="deep" href="{{ config.base_url | safe }}/reports/{{ r.Key | replace(from='.',to='-') }}/">Compare layers and findings →</a>
       </div>
     </div>
   </details>
   {% endfor %}
   <p class="note">Each row compares the same upstream release. Zero means Trivy detected no matching CVEs. Sizes reflect local Docker storage.</p>
 </section>
-<script src="/basis.js" defer></script>
+<script src="{{ config.base_url | safe }}/basis.js" defer></script>
 {% endblock content %}

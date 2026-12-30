@@ -13,9 +13,9 @@ Changing the operating system can change the reported OS findings. Vulnerabiliti
 
 ## When to rebuild
 
-Run `mise run build` frequently. Basis hashes the resolved build target, Dockerfile, ignore rules and launcher. It checks both tags and compares the platform, ordered filesystem layer hashes and runtime configuration with the last successful build. A new provenance timestamp alone leaves that fingerprint unchanged.
+Run `docker compose run --rm ops build` frequently. Basis hashes the resolved build target, Dockerfile, ignore rules and launcher. It checks both tags and compares the platform, ordered filesystem layer hashes and runtime configuration with the last successful build. A new provenance timestamp alone leaves that fingerprint unchanged.
 
-An unchanged local build is reused for up to 24 hours. The next run refreshes Wolfi packages without cached layers. Use `mise run rebuild` to force a refresh earlier. Upstream digest changes require updating the build definition.
+An unchanged local build is reused for up to 24 hours. The next run refreshes Wolfi packages without cached layers. Use `docker compose run --rm ops rebuild` to force a refresh earlier. Upstream digest changes require updating the build definition.
 
 ## What we test
 
@@ -27,6 +27,7 @@ Trivy refreshes its vulnerability and Java databases once per run. Every pair us
 
 - Each CVE counts once per image at its highest reported severity, including unfixed findings.
 - A CVE has a published fix when at least one affected package has a fix. OS and Java counts may overlap.
+- The OS package table counts distinct CVEs per package. Multiple packages can match the same CVE. Matches describe the installed inventory. Assess runtime exposure separately.
 - Zero means no matching CVEs were detected in identified packages. Shaded or bundled dependencies can be missed.
 
 Each release report compares the IDs found only upstream, in both images and only in Basis. [OSV-Scanner](https://google.github.io/osv-scanner/usage/offline-mode/) uses downloaded databases locally. We count distinct advisory IDs separately because multiple advisories can refer to one CVE. OSV results are reused for up to 24 hours per image ID. Differences in inventories and advisory coverage can also change the counts.
@@ -35,4 +36,4 @@ Each release report compares the IDs found only upstream, in both images and onl
 
 Docker size is local image size in decimal MB. Shared layers affect disk usage and registry transfers depend on compression. [Dive](https://github.com/wagoodman/dive) lists the layers and estimates wasted space. We verify their ordered hashes against Docker.
 
-Run `mise run site:refresh` without filters to build, test and scan all images before generating this site. The [snapshot](/scan.json) ties the results to the tested image IDs. Last built comes from the image creation time. A publication time appears only when a registry publication record matches the runtime fingerprint. Each scan has its own timestamp.
+Run `docker compose run --rm ops site:refresh` without filters to build, test and scan all images before generating this site. The [snapshot](../scan.json) ties the results to the tested image IDs. Last built comes from the image creation time. A publication time appears only when a registry publication record matches the runtime fingerprint. Each scan has its own timestamp.

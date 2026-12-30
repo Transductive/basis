@@ -15,14 +15,26 @@ func TestPublicImage(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "report.json")
 	data := `{"CreatedAt":"2026-06-01T22:00:00-04:00",
 		"Metadata":{"ImageID":"local","ImageConfig":{"Env":["PRIVATE_HOST_DATA"]}},
-		"Results":[{"Class":"os-pkgs","Packages":[{}]},
-			{"Type":"jar","Packages":[{"Path":"PRIVATE_HOST_DATA"}]}]}`
+		"Results":[{"Class":"os-pkgs","Packages":[{}],"Vulnerabilities":[
+			{"PkgName":"headers","VulnerabilityID":"CVE-1"},
+			{"PkgName":"headers","VulnerabilityID":"CVE-1"},
+			{"PkgName":"lib","VulnerabilityID":"CVE-1"},
+			{"PkgName":"headers","VulnerabilityID":"OTHER-1"}]},
+			{"Type":"jar","Packages":[{"Path":"PRIVATE_HOST_DATA"}],
+			"Vulnerabilities":[{"PkgName":"headers","VulnerabilityID":"CVE-2"}]}]}`
 	if err := os.WriteFile(path, []byte(data), 0600); err != nil {
 		t.Fatal(err)
 	}
 	img, err := publicImage(path, "local", "100.0")
 	if err != nil {
 		t.Fatal(err)
+	}
+	if !maps.Equal(img.osPackageCVEs, map[string]int{"headers": 1, "lib": 1}) || img.Counts["OS CVEs"] != 1 {
+		t.Fatalf("wrong distinct package or image counts: %+v", img)
+	}
+	got := packageFindings(img.osPackageCVEs, map[string]int{"lib": 4, "new": 3})
+	if !slices.Equal(got, []packageFinding{{"lib", 1, 4}, {"new", 0, 3}, {"headers", 1, 0}}) {
+		t.Fatalf("wrong OS package comparison: %+v", got)
 	}
 	for _, key := range metrics {
 		if _, ok := img.Counts[key]; !ok {

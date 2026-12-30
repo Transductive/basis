@@ -70,7 +70,7 @@ table {border-collapse:collapse; width:100%; font:12px/1.5 var(--mono)}
 th,td {text-align:right; padding:5px 0 5px 12px}
 th:first-child {padding-left:0; text-align:left}
 tbody th {font:14px "DM Sans",sans-serif}
-thead,tbody tr:nth-child(6) {border-bottom:1px solid var(--line)}
+thead,table:has(.sr) tbody tr:nth-child(6) {border-bottom:1px solid var(--line)}
 td:last-child {color:var(--accent)}
 h3 {margin:16px 0 4px}
 h3:first-child {margin-top:4px}
@@ -84,6 +84,9 @@ article {max-width:660px; margin:auto; overflow-wrap:anywhere}
 article h2 {margin-top:1.6em}
 article pre {background:var(--surface); padding:14px; border:1px solid var(--line); border-radius:6px; overflow-x:auto}
 article li {margin:8px 0}
+article:not(.report) summary {color:var(--accent); font-weight:600}
+article:not(.report) summary::after {float:right; content:"+"}
+article:not(.report) details[open] summary::after {content:"−"}
 .back {margin-top:32px; font:13px var(--mono)}
 @media (max-width:680px) {
  .grid {grid-template-columns:62px 1fr 132px 10px; gap:12px}
@@ -125,6 +128,10 @@ article li {margin:8px 0}
 .info .deep {display:inline-block; margin-top:12px}
 .report h1 {margin-top:22px; font-size:clamp(40px,8vw,58px)}
 .report table {margin:18px 0; font-size:14px}
+.packages {max-height:22rem; overflow:auto; margin-top:12px}
+.packages table {margin:0}
+.packages thead {position:sticky; top:0; background:var(--bg)}
+.packages tbody th {font:12px var(--mono)}
 .report summary {display:flex; align-items:center; gap:10px; padding-right:8px}
 .report summary:hover {color:var(--accent)}
 .report .chevron {margin-left:auto}
