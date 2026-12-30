@@ -1,21 +1,58 @@
 package main
 
 import (
+	"encoding/json"
 	"maps"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 )
 
+func TestPublicImage(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "report.json")
+	data := `{"CreatedAt":"2026-06-01T22:00:00-04:00",
+		"Metadata":{"ImageID":"local","ImageConfig":{"Env":["PRIVATE_HOST_DATA"]}},
+		"Results":[{"Class":"os-pkgs","Packages":[{}]},
+			{"Type":"jar","Packages":[{"Path":"PRIVATE_HOST_DATA"}]}]}`
+	if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+		t.Fatal(err)
+	}
+	img, err := publicImage(path, "local", "100.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range metrics {
+		if _, ok := img.Counts[key]; !ok {
+			t.Errorf("missing %s", key)
+		}
+	}
+	encoded, err := json.Marshal(img)
+	if err != nil || strings.Contains(string(encoded), "PRIVATE_HOST_DATA") ||
+		!strings.Contains(string(encoded), "2026-06-02T02:00:00Z") {
+		t.Fatalf("unexpected public report %s (%v)", encoded, err)
+	}
+	if _, err := publicImage(path, "different", "100.0"); err == nil {
+		t.Error("accepted a mismatched image ID")
+	}
+}
+
+func TestSnapshotRejectsPartialMatrix(t *testing.T) {
+	t.Setenv("FLINK_VERSION", "2.4.0")
+	if err := snapshot(nil); err == nil || !strings.Contains(err.Error(), "FLINK_VERSION") {
+		t.Fatalf("expected release filter rejection, got %v", err)
+	}
+}
+
 func TestBakePlanAndExport(t *testing.T) {
-	const target = `{"args":{"FLINK_VERSION":"2.4.0","FLINK_IMAGE":"upstream"},"tags":["main","alias"]}`
+	const target = `{"args":{"FLINK_VERSION":"2.4.0","FLINK_IMAGE":"upstream"},"tags":["basis/flink-jvm:2.4.0-wolfi","basis/flink-jvm:2.4.0"]}`
 	plan := `{"target":{"flink-2-4-0":` + target + `}}`
 	rs, err := parsePlan(plan)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []release{{"flink-2-4-0", "2.4.0", "upstream", "main", "alias"}}
+	want := []release{{"flink-2-4-0", "2.4.0", "upstream", "basis/flink-jvm:2.4.0", "basis/flink-jvm:2.4.0-wolfi"}}
 	if !slices.Equal(rs, want) {
 		t.Fatalf("unexpected releases %v", rs)
 	}
@@ -24,7 +61,9 @@ func TestBakePlanAndExport(t *testing.T) {
 	}
 	for _, bad := range []string{
 		"{}",
-		strings.Replace(plan, `,"alias"`, "", 1),
+		strings.Replace(plan, `,"basis/flink-jvm:2.4.0"`, "", 1),
+		strings.Replace(plan, `2.4.0"]`, `latest"]`, 1),
+		strings.Replace(plan, "-wolfi", "-alpine", 1),
 		strings.Replace(plan, "2.4.0", "../bad", 1),
 		`{"target":{"a":` + target + `,"b":` + target + `}}`,
 	} {

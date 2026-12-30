@@ -22,16 +22,9 @@ func testSuite(suite string, rs []release) error {
 	rows := [][]string{{"Version", "Image", "Id", "Java", "Status"}}
 	failed := 0
 	for _, r := range rs {
-		local, err := inspect(r.image)
+		local, err := r.localImage()
 		if err != nil {
 			return err
-		}
-		alias, err := inspect(r.alias)
-		if err != nil {
-			return err
-		}
-		if local.ID != alias.ID {
-			return fmt.Errorf("image aliases disagree for %s", r.version)
 		}
 
 		// Run the two JREs concurrently. Record every case even if one fails.

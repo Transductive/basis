@@ -1,0 +1,12 @@
+SET 'execution.runtime-mode' = 'batch';
+SET 'execution.target' = 'local';
+SET 'parallelism.default' = '1';
+SET 'table.dml-sync' = 'true';
+SET 'blob.server.port' = '0';
+SET 'sql-client.execution.result-mode' = 'tableau';
+CREATE CATALOG ice WITH ('type'='iceberg','catalog-type'='hadoop','warehouse'='file:///tmp/warehouse');
+USE CATALOG ice;
+CREATE DATABASE demo;
+CREATE TABLE demo.sample (id INT);
+INSERT INTO demo.sample VALUES (42);
+SELECT id FROM demo.sample;

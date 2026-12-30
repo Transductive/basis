@@ -15,7 +15,8 @@ privileged=$(find /usr -type d ! -readable -prune -o -type f -perm /6000 -print 
 [[ ! -w "$FLINK_HOME" && ! -w /docker-entrypoint.sh && ! -w /usr/local/bin/basis-java ]]
 [[ -w "$FLINK_HOME/conf" && -w "$FLINK_HOME/log" ]]
 [[ -f "$FLINK_HOME/lib/flink-dist-$version.jar" ]]
-writable=$(find "$FLINK_HOME"/{bin,lib,opt} -writable -print -quit)
+[[ $(stat -c '%u:%g:%a' "$FLINK_HOME/usrlib") == 0:0:755 ]]
+writable=$(find "$FLINK_HOME"/{bin,lib,opt,usrlib} -writable -print -quit)
 [[ -z "$writable" ]]
 [[ -w "$FLINK_HOME/plugins" && -k "$FLINK_HOME/plugins" ]]
 [[ $(stat -c '%a' "$HOME/.flink-sql-history") == 600 ]]

@@ -1,0 +1,5 @@
+base_url = "/"
+title = "Basis"
+description = "Compare Apache Flink images with Transductive’s Wolfi builds by release, vulnerability count and image size."
+generate_sitemap = false
+generate_robots_txt = false

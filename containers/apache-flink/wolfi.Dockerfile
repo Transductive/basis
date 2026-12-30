@@ -31,11 +31,15 @@ COPY --from=flink --chown=0:0 --chmod=u=rwX,go=rX /opt/flink/ ./
 # bit protects existing root-owned plugin directories against replacement.
 ARG FLINK_VERSION
 RUN test -f "lib/flink-dist-$FLINK_VERSION.jar" && \
+    install -d -m 0755 -o root -g root usrlib && \
     chown -R flink:flink conf log && \
     chgrp flink plugins && chmod 1775 plugins && \
     install -m 0600 -o flink -g flink /dev/null "$HOME/.flink-sql-history"
 
 COPY --chown=0:0 --chmod=0755 containers/apache-flink/basis-java.sh /usr/local/bin/basis-java
+LABEL org.opencontainers.image.title="Basis Flink JVM" \
+      org.opencontainers.image.version="${FLINK_VERSION}" \
+      org.opencontainers.image.vendor="Transductive"
 USER 9999:9999
 EXPOSE 6123 8081
 ENTRYPOINT ["/usr/local/bin/basis-java", "/docker-entrypoint.sh"]

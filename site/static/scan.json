@@ -1,0 +1,624 @@
+{
+  "Scanner": {
+    "Version": "0.77.0",
+    "VulnerabilityDB": {
+      "UpdatedAt": "2026-12-30T01:16:59.839126285Z"
+    },
+    "JavaDB": {
+      "UpdatedAt": "2026-12-30T01:03:45.500836878Z"
+    }
+  },
+  "Releases": [
+    {
+      "Version": "2.4.0",
+      "Platform": "linux/amd64",
+      "Source": "docker.io/apache/flink:2.4.0-java21@sha256:19cf676469fd60b80d01be079782667c96ae4311903a3bad8455cf21983c0783",
+      "Tag": "basis/flink-jvm:2.4.0",
+      "Alias": "basis/flink-jvm:2.4.0-wolfi",
+      "Apache": {
+        "ID": "sha256:19cf676469fd60b80d01be079782667c96ae4311903a3bad8455cf21983c0783",
+        "MB": "1683.5",
+        "Counts": {
+          "CVE findings": 116,
+          "Critical": 0,
+          "Distinct CVEs": 57,
+          "High": 1,
+          "Java CVEs": 0,
+          "Java packages": 34,
+          "Low": 7,
+          "Medium": 49,
+          "OS CVEs": 57,
+          "OS packages": 140,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 29
+        },
+        "Scanned": "2026-12-30T04:40:13Z"
+      },
+      "Basis": {
+        "ID": "sha256:d54849273cde6a752045e3fac990e84df34788f190660af546626c948fd42879",
+        "MB": "1742.9",
+        "Counts": {
+          "CVE findings": 0,
+          "Critical": 0,
+          "Distinct CVEs": 0,
+          "High": 0,
+          "Java CVEs": 0,
+          "Java packages": 34,
+          "Low": 0,
+          "Medium": 0,
+          "OS CVEs": 0,
+          "OS packages": 58,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 0
+        },
+        "Scanned": "2026-12-30T04:40:23Z"
+      }
+    },
+    {
+      "Version": "2.3.1",
+      "Platform": "linux/amd64",
+      "Source": "docker.io/apache/flink:2.3.1-java21@sha256:ffa2c9b4449f0538ade31a8e6893de7c4780e8fa991f1a6f1744c18504d74ea8",
+      "Tag": "basis/flink-jvm:2.3.1",
+      "Alias": "basis/flink-jvm:2.3.1-wolfi",
+      "Apache": {
+        "ID": "sha256:ffa2c9b4449f0538ade31a8e6893de7c4780e8fa991f1a6f1744c18504d74ea8",
+        "MB": "1663.6",
+        "Counts": {
+          "CVE findings": 122,
+          "Critical": 0,
+          "Distinct CVEs": 63,
+          "High": 1,
+          "Java CVEs": 6,
+          "Java packages": 34,
+          "Low": 7,
+          "Medium": 55,
+          "OS CVEs": 57,
+          "OS packages": 140,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 35
+        },
+        "Scanned": "2026-12-30T04:40:02Z"
+      },
+      "Basis": {
+        "ID": "sha256:b730d7905df96c1eb7ce090ad9c2ad60ea24d405425de463148626cda01dd327",
+        "MB": "1723.0",
+        "Counts": {
+          "CVE findings": 6,
+          "Critical": 0,
+          "Distinct CVEs": 6,
+          "High": 0,
+          "Java CVEs": 6,
+          "Java packages": 34,
+          "Low": 0,
+          "Medium": 6,
+          "OS CVEs": 0,
+          "OS packages": 58,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 6
+        },
+        "Scanned": "2026-12-30T04:40:12Z"
+      }
+    },
+    {
+      "Version": "2.3.0",
+      "Platform": "linux/amd64",
+      "Source": "docker.io/apache/flink:2.3.0-java21@sha256:83a4c4d3ab3778558e57864a2bc06115a634332ef2c06596ef8a95ba324aba2d",
+      "Tag": "basis/flink-jvm:2.3.0",
+      "Alias": "basis/flink-jvm:2.3.0-wolfi",
+      "Apache": {
+        "ID": "sha256:83a4c4d3ab3778558e57864a2bc06115a634332ef2c06596ef8a95ba324aba2d",
+        "MB": "1692.0",
+        "Counts": {
+          "CVE findings": 258,
+          "Critical": 0,
+          "Distinct CVEs": 120,
+          "High": 2,
+          "Java CVEs": 6,
+          "Java packages": 34,
+          "Low": 7,
+          "Medium": 111,
+          "OS CVEs": 114,
+          "OS packages": 140,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 92
+        },
+        "Scanned": "2026-12-30T04:39:51Z"
+      },
+      "Basis": {
+        "ID": "sha256:372d5598f17d4afa37b1a1c72f55ac08184a2360f08e060c9afc5c2e36aa3930",
+        "MB": "1729.1",
+        "Counts": {
+          "CVE findings": 6,
+          "Critical": 0,
+          "Distinct CVEs": 6,
+          "High": 0,
+          "Java CVEs": 6,
+          "Java packages": 34,
+          "Low": 0,
+          "Medium": 6,
+          "OS CVEs": 0,
+          "OS packages": 58,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 6
+        },
+        "Scanned": "2026-12-30T04:40:02Z"
+      }
+    },
+    {
+      "Version": "2.2.2",
+      "Platform": "linux/amd64",
+      "Source": "docker.io/apache/flink:2.2.2-java21@sha256:09630815a8401d4c54c2348958f77bf8ef0b5bf874ba94a9ac666e40ae579f43",
+      "Tag": "basis/flink-jvm:2.2.2",
+      "Alias": "basis/flink-jvm:2.2.2-wolfi",
+      "Apache": {
+        "ID": "sha256:09630815a8401d4c54c2348958f77bf8ef0b5bf874ba94a9ac666e40ae579f43",
+        "MB": "1600.5",
+        "Counts": {
+          "CVE findings": 122,
+          "Critical": 0,
+          "Distinct CVEs": 63,
+          "High": 1,
+          "Java CVEs": 6,
+          "Java packages": 33,
+          "Low": 7,
+          "Medium": 55,
+          "OS CVEs": 57,
+          "OS packages": 140,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 35
+        },
+        "Scanned": "2026-12-30T04:39:41Z"
+      },
+      "Basis": {
+        "ID": "sha256:729fb607c13f5b19296cf6468e5e2f1358064850753487affa0653719c543c29",
+        "MB": "1660.0",
+        "Counts": {
+          "CVE findings": 6,
+          "Critical": 0,
+          "Distinct CVEs": 6,
+          "High": 0,
+          "Java CVEs": 6,
+          "Java packages": 33,
+          "Low": 0,
+          "Medium": 6,
+          "OS CVEs": 0,
+          "OS packages": 58,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 6
+        },
+        "Scanned": "2026-12-30T04:39:51Z"
+      }
+    },
+    {
+      "Version": "2.2.1",
+      "Platform": "linux/amd64",
+      "Source": "docker.io/apache/flink:2.2.1-java21@sha256:bd52372dd34948b05585c2be82b77827711e089a60f9d83fe49d9ffb4abfc60e",
+      "Tag": "basis/flink-jvm:2.2.1",
+      "Alias": "basis/flink-jvm:2.2.1-wolfi",
+      "Apache": {
+        "ID": "sha256:bd52372dd34948b05585c2be82b77827711e089a60f9d83fe49d9ffb4abfc60e",
+        "MB": "1602.3",
+        "Counts": {
+          "CVE findings": 174,
+          "Critical": 0,
+          "Distinct CVEs": 91,
+          "High": 2,
+          "Java CVEs": 7,
+          "Java packages": 33,
+          "Low": 7,
+          "Medium": 82,
+          "OS CVEs": 84,
+          "OS packages": 140,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 63
+        },
+        "Scanned": "2026-12-30T04:39:31Z"
+      },
+      "Basis": {
+        "ID": "sha256:2afc69e9f6af3302186ddd9828019f3c2604c304ad9d63ae146bbce7add37ed6",
+        "MB": "1652.8",
+        "Counts": {
+          "CVE findings": 7,
+          "Critical": 0,
+          "Distinct CVEs": 7,
+          "High": 0,
+          "Java CVEs": 7,
+          "Java packages": 33,
+          "Low": 0,
+          "Medium": 7,
+          "OS CVEs": 0,
+          "OS packages": 58,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 7
+        },
+        "Scanned": "2026-12-30T04:39:41Z"
+      }
+    },
+    {
+      "Version": "2.2.0",
+      "Platform": "linux/amd64",
+      "Source": "docker.io/apache/flink:2.2.0-java21@sha256:b66b4cda7fdeca73bc2a4f6f5ab196702e88a560c62633456ea1ae5f761a8cca",
+      "Tag": "basis/flink-jvm:2.2.0",
+      "Alias": "basis/flink-jvm:2.2.0-wolfi",
+      "Apache": {
+        "ID": "sha256:b66b4cda7fdeca73bc2a4f6f5ab196702e88a560c62633456ea1ae5f761a8cca",
+        "MB": "1594.9",
+        "Counts": {
+          "CVE findings": 585,
+          "Critical": 0,
+          "Distinct CVEs": 296,
+          "High": 7,
+          "Java CVEs": 8,
+          "Java packages": 33,
+          "Low": 44,
+          "Medium": 245,
+          "OS CVEs": 288,
+          "OS packages": 140,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 268
+        },
+        "Scanned": "2026-12-30T04:39:21Z"
+      },
+      "Basis": {
+        "ID": "sha256:e9b063829f4d882e8ce86a5013ddcd7f64f8e5827a74be7731f1db0670a4ec95",
+        "MB": "1654.6",
+        "Counts": {
+          "CVE findings": 9,
+          "Critical": 0,
+          "Distinct CVEs": 8,
+          "High": 1,
+          "Java CVEs": 8,
+          "Java packages": 33,
+          "Low": 0,
+          "Medium": 7,
+          "OS CVEs": 0,
+          "OS packages": 58,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 8
+        },
+        "Scanned": "2026-12-30T04:39:31Z"
+      }
+    },
+    {
+      "Version": "2.1.3",
+      "Platform": "linux/amd64",
+      "Source": "docker.io/apache/flink:2.1.3-java21@sha256:389f4aee0c3f165c96fca130edcb9bece832b2ad1878e9266089ac2a433d808d",
+      "Tag": "basis/flink-jvm:2.1.3",
+      "Alias": "basis/flink-jvm:2.1.3-wolfi",
+      "Apache": {
+        "ID": "sha256:389f4aee0c3f165c96fca130edcb9bece832b2ad1878e9266089ac2a433d808d",
+        "MB": "1607.2",
+        "Counts": {
+          "CVE findings": 250,
+          "Critical": 0,
+          "Distinct CVEs": 116,
+          "High": 1,
+          "Java CVEs": 7,
+          "Java packages": 33,
+          "Low": 12,
+          "Medium": 103,
+          "OS CVEs": 109,
+          "OS packages": 147,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 87
+        },
+        "Scanned": "2026-12-30T04:39:11Z"
+      },
+      "Basis": {
+        "ID": "sha256:aa2f975056432285cbe16a76ac5fe02fa8597629fee2d731db44ec4f9eddd692",
+        "MB": "1659.8",
+        "Counts": {
+          "CVE findings": 7,
+          "Critical": 0,
+          "Distinct CVEs": 7,
+          "High": 0,
+          "Java CVEs": 7,
+          "Java packages": 33,
+          "Low": 0,
+          "Medium": 7,
+          "OS CVEs": 0,
+          "OS packages": 58,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 7
+        },
+        "Scanned": "2026-12-30T04:39:21Z"
+      }
+    },
+    {
+      "Version": "2.1.2",
+      "Platform": "linux/amd64",
+      "Source": "docker.io/apache/flink:2.1.2-java21@sha256:ee262cb8aedffe07e3affcc6d1bff0adb326e54270aaca6b6e3a584112a324c9",
+      "Tag": "basis/flink-jvm:2.1.2",
+      "Alias": "basis/flink-jvm:2.1.2-wolfi",
+      "Apache": {
+        "ID": "sha256:ee262cb8aedffe07e3affcc6d1bff0adb326e54270aaca6b6e3a584112a324c9",
+        "MB": "1593.4",
+        "Counts": {
+          "CVE findings": 536,
+          "Critical": 0,
+          "Distinct CVEs": 278,
+          "High": 5,
+          "Java CVEs": 7,
+          "Java packages": 33,
+          "Low": 46,
+          "Medium": 227,
+          "OS CVEs": 271,
+          "OS packages": 147,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 249
+        },
+        "Scanned": "2026-12-30T04:39:01Z"
+      },
+      "Basis": {
+        "ID": "sha256:a2693ff56864ccc5585dcf271cb61c69b80908560843792c65d56a386a4d3a6c",
+        "MB": "1646.9",
+        "Counts": {
+          "CVE findings": 7,
+          "Critical": 0,
+          "Distinct CVEs": 7,
+          "High": 0,
+          "Java CVEs": 7,
+          "Java packages": 33,
+          "Low": 0,
+          "Medium": 7,
+          "OS CVEs": 0,
+          "OS packages": 58,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 7
+        },
+        "Scanned": "2026-12-30T04:39:10Z"
+      }
+    },
+    {
+      "Version": "2.1.1",
+      "Platform": "linux/amd64",
+      "Source": "docker.io/apache/flink:2.1.1-java21@sha256:e58c0ab612594c1a2ba4af714f3137b64c407f87ee6439d970458ceef7afe9a4",
+      "Tag": "basis/flink-jvm:2.1.1",
+      "Alias": "basis/flink-jvm:2.1.1-wolfi",
+      "Apache": {
+        "ID": "sha256:e58c0ab612594c1a2ba4af714f3137b64c407f87ee6439d970458ceef7afe9a4",
+        "MB": "1596.4",
+        "Counts": {
+          "CVE findings": 538,
+          "Critical": 0,
+          "Distinct CVEs": 279,
+          "High": 6,
+          "Java CVEs": 8,
+          "Java packages": 33,
+          "Low": 46,
+          "Medium": 227,
+          "OS CVEs": 271,
+          "OS packages": 147,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 250
+        },
+        "Scanned": "2026-12-30T04:38:50Z"
+      },
+      "Basis": {
+        "ID": "sha256:04c75193bcfee5fb44fefebf018bcbaa372cb22db8cbe91f57b20a2a49f6aafa",
+        "MB": "1649.9",
+        "Counts": {
+          "CVE findings": 9,
+          "Critical": 0,
+          "Distinct CVEs": 8,
+          "High": 1,
+          "Java CVEs": 8,
+          "Java packages": 33,
+          "Low": 0,
+          "Medium": 7,
+          "OS CVEs": 0,
+          "OS packages": 58,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 8
+        },
+        "Scanned": "2026-12-30T04:39:00Z"
+      }
+    },
+    {
+      "Version": "2.1.0",
+      "Platform": "linux/amd64",
+      "Source": "docker.io/apache/flink:2.1.0-java21@sha256:6c2f759903dc20f0b2e5382584d9150c60b3d67aa067c25bf6eb68b27bc586f5",
+      "Tag": "basis/flink-jvm:2.1.0",
+      "Alias": "basis/flink-jvm:2.1.0-wolfi",
+      "Apache": {
+        "ID": "sha256:6c2f759903dc20f0b2e5382584d9150c60b3d67aa067c25bf6eb68b27bc586f5",
+        "MB": "1591.6",
+        "Counts": {
+          "CVE findings": 646,
+          "Critical": 0,
+          "Distinct CVEs": 340,
+          "High": 7,
+          "Java CVEs": 8,
+          "Java packages": 33,
+          "Low": 72,
+          "Medium": 261,
+          "OS CVEs": 332,
+          "OS packages": 147,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 311
+        },
+        "Scanned": "2026-12-30T04:38:40Z"
+      },
+      "Basis": {
+        "ID": "sha256:c8d27dd768027ca8b89bf71c0595847244d17867fab540ef000a782f6a360228",
+        "MB": "1645.0",
+        "Counts": {
+          "CVE findings": 9,
+          "Critical": 0,
+          "Distinct CVEs": 8,
+          "High": 1,
+          "Java CVEs": 8,
+          "Java packages": 33,
+          "Low": 0,
+          "Medium": 7,
+          "OS CVEs": 0,
+          "OS packages": 58,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 8
+        },
+        "Scanned": "2026-12-30T04:38:50Z"
+      }
+    },
+    {
+      "Version": "2.0.2",
+      "Platform": "linux/amd64",
+      "Source": "docker.io/apache/flink:2.0.2-java21@sha256:9d1eb0660243ccca2fadeb6b2d477107ebb26d6f688066e8d3cb7bebcf9339ff",
+      "Tag": "basis/flink-jvm:2.0.2",
+      "Alias": "basis/flink-jvm:2.0.2-wolfi",
+      "Apache": {
+        "ID": "sha256:9d1eb0660243ccca2fadeb6b2d477107ebb26d6f688066e8d3cb7bebcf9339ff",
+        "MB": "1589.8",
+        "Counts": {
+          "CVE findings": 535,
+          "Critical": 0,
+          "Distinct CVEs": 277,
+          "High": 5,
+          "Java CVEs": 6,
+          "Java packages": 32,
+          "Low": 46,
+          "Medium": 226,
+          "OS CVEs": 271,
+          "OS packages": 147,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 248
+        },
+        "Scanned": "2026-12-30T04:38:30Z"
+      },
+      "Basis": {
+        "ID": "sha256:15881b888b02778f9fe9ef9b96aa3e4a9e3917346784e37a85fc9bf9aaafbc93",
+        "MB": "1643.3",
+        "Counts": {
+          "CVE findings": 6,
+          "Critical": 0,
+          "Distinct CVEs": 6,
+          "High": 0,
+          "Java CVEs": 6,
+          "Java packages": 32,
+          "Low": 0,
+          "Medium": 6,
+          "OS CVEs": 0,
+          "OS packages": 58,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 6
+        },
+        "Scanned": "2026-12-30T04:38:40Z"
+      }
+    },
+    {
+      "Version": "2.0.1",
+      "Platform": "linux/amd64",
+      "Source": "docker.io/apache/flink:2.0.1-java21@sha256:9c98b81e63ace958eb7289c7e41ce8f47407352e52ca6713203c6554c56e9cb0",
+      "Tag": "basis/flink-jvm:2.0.1",
+      "Alias": "basis/flink-jvm:2.0.1-wolfi",
+      "Apache": {
+        "ID": "sha256:9c98b81e63ace958eb7289c7e41ce8f47407352e52ca6713203c6554c56e9cb0",
+        "MB": "1588.5",
+        "Counts": {
+          "CVE findings": 555,
+          "Critical": 0,
+          "Distinct CVEs": 289,
+          "High": 6,
+          "Java CVEs": 7,
+          "Java packages": 32,
+          "Low": 49,
+          "Medium": 234,
+          "OS CVEs": 282,
+          "OS packages": 147,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 260
+        },
+        "Scanned": "2026-12-30T04:38:20Z"
+      },
+      "Basis": {
+        "ID": "sha256:83e38343bb91f1b7ba20d9bc0d3b12eca2738dc353ff99fe5f7e453e70eac7be",
+        "MB": "1642.6",
+        "Counts": {
+          "CVE findings": 8,
+          "Critical": 0,
+          "Distinct CVEs": 7,
+          "High": 1,
+          "Java CVEs": 7,
+          "Java packages": 32,
+          "Low": 0,
+          "Medium": 6,
+          "OS CVEs": 0,
+          "OS packages": 58,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 7
+        },
+        "Scanned": "2026-12-30T04:38:29Z"
+      }
+    },
+    {
+      "Version": "2.0.0",
+      "Platform": "linux/amd64",
+      "Source": "docker.io/apache/flink:2.0.0-java21@sha256:797d09501ecba3dfcbb74bf941cb6a7cc0a18b4f163c7f7e61264873d5caedfd",
+      "Tag": "basis/flink-jvm:2.0.0",
+      "Alias": "basis/flink-jvm:2.0.0-wolfi",
+      "Apache": {
+        "ID": "sha256:797d09501ecba3dfcbb74bf941cb6a7cc0a18b4f163c7f7e61264873d5caedfd",
+        "MB": "1592.9",
+        "Counts": {
+          "CVE findings": 645,
+          "Critical": 0,
+          "Distinct CVEs": 339,
+          "High": 7,
+          "Java CVEs": 7,
+          "Java packages": 31,
+          "Low": 72,
+          "Medium": 260,
+          "OS CVEs": 332,
+          "OS packages": 147,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 310
+        },
+        "Scanned": "2026-12-30T04:38:09Z"
+      },
+      "Basis": {
+        "ID": "sha256:ba4f31f9cc73d2a5b39302e5e385d5f57ae55ba4fbaa513aa8746e907149a530",
+        "MB": "1646.2",
+        "Counts": {
+          "CVE findings": 8,
+          "Critical": 0,
+          "Distinct CVEs": 7,
+          "High": 1,
+          "Java CVEs": 7,
+          "Java packages": 31,
+          "Low": 0,
+          "Medium": 6,
+          "OS CVEs": 0,
+          "OS packages": 58,
+          "Other advisory IDs": 0,
+          "Unknown": 0,
+          "With a published fix": 7
+        },
+        "Scanned": "2026-12-30T04:38:19Z"
+      }
+    }
+  ]
+}

@@ -15,6 +15,11 @@ var metrics = []string{"Distinct CVEs", "Critical", "High", "Medium", "Low", "Un
 
 type counts map[string]int
 
+type scannerInfo struct {
+	Version                 string
+	VulnerabilityDB, JavaDB struct{ UpdatedAt string }
+}
+
 func summarize(data []byte, id string) (counts, error) {
 	var report struct {
 		Metadata struct{ ImageID string }
@@ -97,7 +102,7 @@ func measure(path, ref, platform, id string) (counts, error) {
 }
 
 func compare(r release, scanner string) ([]string, error) {
-	local, err := inspect(r.image)
+	local, err := r.localImage()
 	if err != nil {
 		return nil, err
 	}
@@ -158,11 +163,14 @@ func scan(rs []release) error {
 	if err != nil {
 		return err
 	}
-	var info struct {
-		Version                 string
-		VulnerabilityDB, JavaDB struct{ UpdatedAt string }
-	}
+	var info scannerInfo
 	if err := json.Unmarshal([]byte(data), &info); err != nil {
+		return err
+	}
+	if err := os.MkdirAll("dist/scan", 0755); err != nil {
+		return err
+	}
+	if err := os.WriteFile("dist/scan/scanner.json", []byte(data), 0644); err != nil {
 		return err
 	}
 	scanner := fmt.Sprintf("Trivy %s | Vulnerability DB %s | Java DB %s", info.Version, info.VulnerabilityDB.UpdatedAt, info.JavaDB.UpdatedAt)

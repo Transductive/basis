@@ -1,32 +1,61 @@
 # Basis
 
-**Apache Flink on Wolfi, with Java 17, Java 21 and Scala 2.12.** A Transductive project.
+**Basis** is Transductive’s collection of container base images. The first
+image, `basis/flink-jvm`, runs Apache Flink on Wolfi with Java 17, Java 21
+and Scala 2.12.
+
+[Flink guide](containers/apache-flink/README.md) · [Iceberg example](examples/iceberg/README.md) · [Scan site](site/README.md) · [Contributing](CONTRIBUTING.md)
 
 The [Dockerfile](containers/apache-flink/wolfi.Dockerfile) copies the installed
 distribution and entrypoint from the matching `apache/flink:<version>-java21`.
 Wolfi supplies Bash, both OpenJDK runtimes and the native libraries. The image includes
 Apache's CLI, Scala JARs, optional connectors, examples and licenses.
 
+## Image tags
+
+Wolfi is the default for every release below. A version tag and its explicit
+Wolfi tag resolve to the same image. The distribution behind a version tag
+stays fixed within that Flink release line. Wolfi packages may change on rebuild.
+
+| Flink line | Included releases |
+| --- | --- |
+| 2.4 | 2.4.0 |
+| 2.3 | 2.3.1, 2.3.0 |
+| 2.2 | 2.2.2, 2.2.1, 2.2.0 |
+| 2.1 | 2.1.3, 2.1.2, 2.1.1, 2.1.0 |
+| 2.0 | 2.0.2, 2.0.1, 2.0.0 |
+
+For example, both of these base references select the same build.
+
+```dockerfile
+FROM basis/flink-jvm:2.4.0
+```
+
+```dockerfile
+FROM basis/flink-jvm:2.4.0-wolfi
+```
+
 ## Get started
 
 Install [mise](https://mise.jdx.dev/) and Docker with Buildx and a Linux builder.
-By default, [Bake](docker-bake.hcl) selects all 13 releases from 2.0.0 through
-2.4.0. Each release gets two local tags for the same image, for example
-`basis/flink-jvm:2.1.3-wolfi` and `basis/flink-jvm:s213-wolfi`.
+Build the images locally before using them. By default, [Bake](docker-bake.hcl)
+selects the entire matrix. Start with one release to limit downloads and disk use.
 
 To try one release from the repository root in Bash, run
 
 ```sh
 mise install
-FLINK_VERSION=2.1.3 mise run test
+FLINK_VERSION=2.4.0 mise run test
+docker run --rm basis/flink-jvm:2.4.0 flink --version
 ```
 
 In PowerShell, run
 
 ```powershell
 mise install
-$env:FLINK_VERSION = '2.1.3'
+$env:FLINK_VERSION = '2.4.0'
 mise run test
+docker run --rm basis/flink-jvm:2.4.0 flink --version
 Remove-Item Env:FLINK_VERSION
 ```
 
@@ -35,7 +64,8 @@ The runner uses only the Go standard library and invokes Docker and Trivy
 directly. The test task checks the Bash scripts and Dockerfile, builds once
 and runs both suites on each JRE. The same version filter applies to builds,
 scans and exports. Use `mise run plan` to see the selection.
-The full matrix has been tested on Linux amd64.
+The full matrix has been tested with Linux amd64 containers. Ensure the
+builder can run amd64 images when working on a different architecture.
 
 ## Choose a Java runtime
 
@@ -64,18 +94,17 @@ For a container named `jm`, run `docker exec -it jm basis-java bash` to open
 a shell with the selected JRE. Use `printenv JAVA_HOME FLINK_HOME`, `ps` or `flink --version`
 to inspect the runtime. Bash and the Flink CLI run as the unprivileged Flink user.
 
-The image omits curl and wget. To inspect a trusted job JAR, download it on
-the host, verify its checksum against the publisher's digest, then run
+## Build an application image
 
-```sh
-docker cp job.jar jm:/home/flink/job.jar
-docker exec jm basis-java flink info /home/flink/job.jar
+Place the Dockerfile next to the application JAR and build with
+`docker build -t local/my-job .`. Use the same image on the JobManager
+and TaskManagers. [The Flink guide](containers/apache-flink/README.md)
+covers shared libraries and isolated plugins.
+
+```dockerfile
+FROM basis/flink-jvm:2.4.0
+COPY --chmod=0644 job.jar /opt/flink/usrlib/job.jar
 ```
-
-Make sure the JAR is readable by UID 9999. For repeatable deployments, mount
-job JARs read-only or copy them into a derived image. Keep shared connectors
-consistent across the JobManager and TaskManagers. The installed `lib` and
-`opt` directories are read-only to the Flink user.
 
 ## Tasks
 
@@ -85,7 +114,7 @@ selects the Dockerfile and tags. Run `mise run` to list the tasks.
 | Command | Purpose |
 | --- | --- |
 | `mise run plan` | Print the selected releases, upstream digests and tags. |
-| `mise run tool:test` | Run the Go unit tests without Docker. |
+| `mise run tool:test` | Run Go vet and unit tests without Docker. |
 | `mise run tool:build` | Run the unit tests and build `dist/basis` (`basis.exe` on Windows). |
 | `mise run shellcheck` | Lint the Bash launcher and smoke tests. |
 | `mise run check` | Run ShellCheck and validate the Dockerfile and Bake configuration. |
@@ -97,6 +126,9 @@ selects the Dockerfile and tags. Run `mise run` to list the tasks.
 | `mise run scan` | Compare Docker image sizes and CVEs against each pinned Apache image. |
 | `mise run verify` | Build once, test both JREs and scan the same images. Write `dist/verification.md`. |
 | `mise run export` | Write `dist/flink-jvm-<version>-wolfi.tar` for each selected release in OCI format. |
+| `mise run site` | Build the Zola site from the committed scan snapshot. |
+| `mise run site:serve` | Preview the site locally. |
+| `mise run site:refresh` | Verify all images, update the public scan snapshot and build the site. |
 
 Mise runs `tool:build` automatically for tests, scans and exports. Both
 suites verify that the local tags resolve to the same image. They drop all
@@ -137,3 +169,10 @@ Both input images are pinned by digest. Wolfi's package repositories change
 over time. To add a release, add its version and Apache Java 21 image digest to
 `FLINK_RELEASES` in Bake and check the new release's Java guidance. Bake derives
 both tags. The build checks the installed distribution against the selected version.
+
+## License
+
+Basis code is available under [Apache-2.0](LICENSE). Flink, Wolfi packages
+and other bundled components retain their respective licenses. The site
+ships [DM Sans](site/static/fonts/dm-sans-OFL.txt) and
+[IBM Plex Mono](site/static/fonts/plex-mono-OFL.txt) under the SIL Open Font License.

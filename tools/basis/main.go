@@ -18,12 +18,15 @@ import (
 func main() {
 	log.SetFlags(0)
 	tasks := map[string]func([]release) error{
-		"smoke":   func(rs []release) error { return testSuite("smoke", rs) },
-		"cluster": func(rs []release) error { return testSuite("cluster", rs) },
-		"scan":    scan, "verify": verify, "export": export,
+		"smoke":    func(rs []release) error { return testSuite("smoke", rs) },
+		"cluster":  func(rs []release) error { return testSuite("cluster", rs) },
+		"scan":     scan,
+		"verify":   verify,
+		"export":   export,
+		"snapshot": snapshot,
 	}
 	if len(os.Args) != 2 || tasks[os.Args[1]] == nil {
-		log.Fatal("usage: basis smoke|cluster|scan|verify|export")
+		log.Fatal("usage: basis smoke|cluster|scan|verify|export|snapshot")
 	}
 	plan, err := output("docker", "buildx", "bake", "--print")
 	if err != nil {
@@ -61,11 +64,15 @@ func parsePlan(data string) ([]release, error) {
 	for _, name := range slices.Sorted(maps.Keys(plan.Target)) {
 		t := plan.Target[name]
 		v, up := t.Args["FLINK_VERSION"], t.Args["FLINK_IMAGE"]
-		if !valid.MatchString(v) || seen[v] || up == "" || len(t.Tags) != 2 || t.Tags[0] == t.Tags[1] {
+		if !valid.MatchString(v) || seen[v] || up == "" {
 			return nil, fmt.Errorf("invalid or duplicate Bake target %q", name)
 		}
+		tag := "basis/flink-jvm:" + v
+		if len(t.Tags) != 2 || !slices.Contains(t.Tags, tag) || !slices.Contains(t.Tags, tag+"-wolfi") {
+			return nil, fmt.Errorf("expected %s and %s-wolfi, got %v", tag, tag, t.Tags)
+		}
 		seen[v] = true
-		releases = append(releases, release{name, v, up, t.Tags[0], t.Tags[1]})
+		releases = append(releases, release{name, v, up, tag, tag + "-wolfi"})
 	}
 	return releases, nil
 }
@@ -87,6 +94,21 @@ func run(w io.Writer, name string, args ...string) error {
 type image struct {
 	ID, OS, Architecture string
 	Size                 int64
+}
+
+func (r release) localImage() (image, error) {
+	local, err := inspect(r.image)
+	if err != nil {
+		return image{}, err
+	}
+	alias, err := inspect(r.alias)
+	if err != nil {
+		return image{}, err
+	}
+	if local.ID != alias.ID {
+		return image{}, fmt.Errorf("%s and %s point to different images", r.image, r.alias)
+	}
+	return local, nil
 }
 
 func inspect(ref string) (image, error) {

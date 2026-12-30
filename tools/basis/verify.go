@@ -80,7 +80,7 @@ func verify(rs []release) error {
 		if err != nil {
 			return err
 		}
-		local, err := inspect(r.image)
+		local, err := r.localImage()
 		if err != nil {
 			return err
 		}

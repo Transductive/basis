@@ -38,7 +38,8 @@ target "flink-jvm" {
     FLINK_VERSION = version
   }
   tags = [
+    # Wolfi remains the default for these release lines.
+    "basis/flink-jvm:${version}",
     "basis/flink-jvm:${version}-wolfi",
-    "basis/flink-jvm:s${replace(version, ".", "")}-wolfi",
   ]
 }

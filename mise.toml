@@ -11,7 +11,7 @@ run = "docker buildx bake --print"
 
 [tasks."tool:test"]
 description = "Unit test the Go runner without Docker"
-run = "go test ./..."
+run = ["go vet ./...", "go test ./..."]
 
 [tasks."tool:build"]
 description = "Test and compile the local Basis runner"
@@ -67,3 +67,19 @@ run = '"./dist/basis" verify'
 description = "Write a versioned OCI archive for each selected image"
 depends = ["check", "tool:build"]
 run = '"./dist/basis" export'
+
+[tasks.site]
+description = "Build the Zola site from the checked-in scan snapshot"
+tools = { zola = "0.23.6" }
+run = "zola --root site build"
+
+[tasks."site:serve"]
+description = "Preview the scan site on localhost"
+tools = { zola = "0.23.6" }
+run = "zola --root site serve"
+
+[tasks."site:refresh"]
+description = "Verify every release and rebuild the site with fresh scan results"
+depends = ["test", "scan"]
+tools = { zola = "0.23.6" }
+run = ['"./dist/basis" snapshot', "zola --root site build"]

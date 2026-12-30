@@ -1,0 +1,118 @@
+@font-face {font-family: DM Sans; src:url(fonts/dm-sans.woff2) format("woff2"); font-weight:100 1000; font-display:swap}
+@font-face {font-family: IBM Plex Mono; src:url(fonts/plex-mono-400.woff2) format("woff2"); font-display:swap}
+@font-face {font-family: IBM Plex Mono; src:url(fonts/plex-mono-600.woff2) format("woff2"); font-weight:600; font-display:swap}
+:root {
+  color-scheme:light dark;
+  --bg:light-dark(#faf9f6,#202220);
+  --surface:light-dark(#fefdfb,#292c29);
+  --text:light-dark(#242624,#eeefe8);
+  --muted:light-dark(#626661,#b0b5ac);
+  --line:light-dark(#ddded7,#3e453e);
+  --accent:light-dark(#496643,#9ec395);
+  --bar:light-dark(#73946b,#9ec395);
+  --apache:light-dark(#ad9c87,#b8a890);
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  background:var(--bg); color:var(--text); font-family:"DM Sans",system-ui,sans-serif;
+}
+* {box-sizing:border-box}
+body {margin:0}
+a {color:var(--accent); text-underline-offset:.22em}
+a:hover {color:var(--text)}
+:focus-visible {outline:2px solid var(--accent); outline-offset:3px}
+.site-header,footer,.heading,.legend,.scan-meta {display:flex; align-items:center; gap:18px}
+.site-header {justify-content:flex-end; padding:24px clamp(22px,5vw,64px); font:13px var(--mono)}
+.site-header a,footer a {color:var(--muted); text-decoration:none}
+.site-header a[aria-current],.site-header a:hover,footer a:hover {color:var(--accent); text-decoration:underline}
+.site-header .wordmark {color:var(--text); font-size:15px; font-weight:600}
+.wordmark span,h1 span,.values b {color:var(--accent)}
+main,footer {width:min(100% - 44px,740px); margin:auto}
+main {margin-top:clamp(32px,5vw,70px)}
+.intro {margin-bottom:46px}
+h1 {font-size:clamp(48px,9vw,65px); letter-spacing:-.075em; line-height:1; margin:0 0 12px}
+h2 {font-size:24px; letter-spacing:-.045em; margin:0}
+sup {color:var(--muted); font:12px var(--mono); vertical-align:super; letter-spacing:0}
+p {line-height:1.55}
+.intro p {margin:0; color:var(--muted)}
+code,pre {font:13px/1.6 var(--mono)}
+.intro .command {position:relative; display:flex; align-items:center; gap:12px; margin-top:18px; padding:6px 9px 6px 13px; width:fit-content; min-height:40px; border:1px solid var(--line); border-radius:7px; background:var(--surface); color:var(--text)}
+.command button {padding:5px; border:0; border-radius:4px; background:none; color:var(--accent); cursor:pointer}
+.command button:hover {background:var(--bg)}
+.command svg {display:block}
+.command span {position:absolute; left:0; top:108%; color:var(--accent); font:11px var(--mono)}
+.heading,.scan-meta {justify-content:space-between}
+.legend,.scan-meta,.note,footer,.info {font:12px/1.6 var(--mono); color:var(--muted)}
+.legend span {display:flex; gap:7px; align-items:center}
+.legend span::before {content:''; width:14px; height:5px; border-radius:3px; background:var(--apache)}
+.legend span:last-child::before {background:var(--bar)}
+.scan-meta {margin:6px 0 20px; flex-wrap:wrap; row-gap:2px}
+.grid {display:grid; grid-template-columns:86px 1fr 176px 12px; align-items:center; gap:26px}
+.labels,h3 {font:11px/1.5 var(--mono); color:var(--muted); letter-spacing:.07em; text-transform:uppercase}
+.labels {padding:0 4px 9px 0; border-bottom:1px solid var(--line)}
+.labels span:nth-child(3) {text-align:right}
+details {border-bottom:1px solid var(--line); scroll-margin-top:20px}
+summary {list-style:none; padding:16px 4px 16px 0; cursor:pointer}
+summary::-webkit-details-marker {display:none}
+summary strong {font-size:19px; font-weight:650; line-height:1.2; letter-spacing:-.035em; font-variant-numeric:tabular-nums}
+summary:hover strong,details[open] strong {color:var(--accent); text-decoration:underline; text-underline-offset:.2em}
+.compare {display:flex; gap:15px; align-items:center}
+.bars {flex:1; display:grid; grid-template-rows:5px 5px; gap:4px}
+.bars i {background:var(--apache); border-radius:0 2px 2px 0}
+.bars i+i {background:var(--bar)}
+.values {text-align:right; white-space:nowrap; font:14px/1.5 var(--mono)}
+.values span {color:var(--muted); padding-inline:3px}
+.compare .values {min-width:9ch}
+.values b {display:inline-block; min-width:2ch; text-align:right; font-weight:600}
+.chevron {width:7px; height:7px; border-right:1.5px solid; border-bottom:1.5px solid; color:var(--muted); transform:rotate(45deg); justify-self:center}
+details[open] .chevron {transform:rotate(225deg)}
+.breakdown {display:grid; grid-template-columns:1fr 1fr; gap:clamp(14px,4vw,44px); padding:20px; background:var(--surface); border:1px solid var(--line); border-radius:8px; margin-bottom:18px}
+.sr {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+table {border-collapse:collapse; width:100%; font:12px/1.5 var(--mono)}
+th,td {text-align:right; padding:5px 0 5px 12px}
+th:first-child {padding-left:0; text-align:left}
+tbody th {font:14px "DM Sans",sans-serif}
+thead,tbody tr:nth-child(6) {border-bottom:1px solid var(--line)}
+td:last-child {color:var(--accent)}
+h3 {margin:16px 0 4px}
+h3:first-child {margin-top:4px}
+.info p {margin:0 0 5px}
+.info code {display:block; color:var(--text); font-size:12px; overflow-wrap:anywhere}
+.info .pass {color:var(--accent)}
+.note {margin:20px 0 0}
+footer {margin-top:38px; border-top:1px solid var(--line); padding:16px 0 32px; flex-wrap:wrap; gap:6px 16px}
+footer a:last-child {margin-left:auto}
+article {max-width:660px; margin:auto; overflow-wrap:anywhere}
+article h2 {margin-top:1.6em}
+article pre {background:var(--surface); padding:14px; border:1px solid var(--line); border-radius:6px; overflow-x:auto}
+article li {margin:8px 0}
+.back {margin-top:32px; font:13px var(--mono)}
+@media (max-width:680px) {
+ .grid {grid-template-columns:58px 1fr 132px 10px; gap:12px}
+ .values {font-size:12px}
+ .values span {padding-inline:0}
+ .compare {gap:6px}
+ .breakdown {grid-template-columns:1fr}
+}
+@media (max-width:520px) {
+ .grid {grid-template-columns:44px 1fr 119px 8px; gap:8px}
+ .intro {margin-bottom:38px}
+ .intro .command {gap:4px; padding-inline:8px}
+ .command code {font-size:clamp(11px,3.35vw,13px)}
+ .legend {gap:10px}
+ .legend,.scan-meta,.labels,.note {font-size:11px}
+ .heading {gap:6px}
+ h2 {font-size:21px}
+ summary strong {font-size:16px}
+ .compare {display:grid; gap:4px}
+ .compare .values {text-align:left; min-width:0}
+ .bars {grid-template-rows:3px 3px; gap:2px; order:2}
+ .values {font-size:clamp(11px,3.25vw,13px)}
+ .values b {min-width:0}
+ .breakdown {padding:12px}
+ .site-header {gap:13px}
+ footer {font-size:11px}
+}
+@media (max-width:360px) {
+ main,footer {width:calc(100% - 28px)}
+ .grid {grid-template-columns:43px 1fr 104px 8px; gap:6px}
+ .labels {font-size:10px}
+}
