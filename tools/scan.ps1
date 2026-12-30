@@ -1,28 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
-$out = 'dist/scan'
-New-Item -ItemType Directory -Force $out | Out-Null
-
-# Use the same source as COPY --from=flink, even if Apache moves the tag.
-$target = (docker buildx bake --print | ConvertFrom-Json).target.'flink-jvm'
-$source = Get-Content -Raw $target.dockerfile
-if ($source -notmatch '(?im)^FROM\s+(\S+@sha256:[a-f0-9]{64})\s+AS\s+flink\s*$') {
-    throw 'Expected a digest-pinned Flink source stage'
-}
-$upstream = $Matches[1]
-$wolfi = $target.tags[0]
-$local = (docker image inspect $wolfi | ConvertFrom-Json)[0]
-$platform = "$($local.Os)/$($local.Architecture)"
-try {
-    $base = (docker image inspect $upstream 2>$null | ConvertFrom-Json)[0]
-} catch [System.Management.Automation.NativeCommandExitException] {
-    # A separate BuildKit builder may have the source only in its own cache.
-    docker pull --quiet --platform $platform $upstream | Out-Null
-    $base = (docker image inspect $upstream | ConvertFrom-Json)[0]
-}
-if ("$($base.Os)/$($base.Architecture)" -ne $platform) {
-    throw "The two local images must be for the same platform ($platform)"
-}
+$plan = docker buildx bake --print | ConvertFrom-Json -AsHashtable
+if (!$plan.target.Count) { throw 'No Flink releases selected' }
 
 # Refresh once, then hold both databases constant across the comparison.
 $common = @('--no-progress', '--disable-telemetry', '--skip-version-check', '--timeout', '15m')
@@ -74,27 +53,78 @@ function Measure-Image {
     return $metrics
 }
 
-$before = Measure-Image upstream $upstream $base
-$after = Measure-Image wolfi $wolfi $local
+$rows = foreach ($target in $plan.target.Values) {
+    $version = $target.args.FLINK_VERSION
+    $upstream = $target.args.FLINK_IMAGE
+    $wolfi = $target.tags[0]
+    $local = (docker image inspect $wolfi | ConvertFrom-Json)[0]
+    $platform = "$($local.Os)/$($local.Architecture)"
+    Write-Host "Comparing Flink $version on $platform"
+    try {
+        $base = (docker image inspect $upstream 2>$null | ConvertFrom-Json)[0]
+    } catch [System.Management.Automation.NativeCommandExitException] {
+        # A separate builder may have the source only in its own cache.
+        docker pull --quiet --platform $platform $upstream | Out-Null
+        $base = (docker image inspect $upstream | ConvertFrom-Json)[0]
+    }
+    if ("$($base.Os)/$($base.Architecture)" -ne $platform) {
+        throw "Flink $version images must be for the same platform ($platform)"
+    }
+    $out = "dist/scan/$version"
+    New-Item -ItemType Directory -Force $out | Out-Null
+    $before = Measure-Image upstream $upstream $base
+    $after = Measure-Image wolfi $wolfi $local
+    $summary = @(
+        "# Flink $version image comparison ($platform)"
+        ''
+        "- Apache Flink  $upstream"
+        "- Basis Wolfi  $wolfi ($($local.Id))"
+        ''
+        "Scanned $([DateTime]::UtcNow.ToString('u')) with Trivy $($scanner.Version)."
+        "Vulnerability DB $($scanner.VulnerabilityDB.UpdatedAt) | Java DB $($scanner.JavaDB.UpdatedAt)"
+        ''
+        '| Metric               | Apache Flink | Basis Wolfi |      Change |'
+        '|:---------------------|-------------:|------------:|------------:|'
+        foreach ($key in $before.Keys) {
+            $diff = $after[$key] - $before[$key]
+            '| {0,-20} | {1,12} | {2,11} | {3,11:+0.#;-0.#;0} |' -f $key, $before[$key], $after[$key], $diff
+        }
+        ''
+        'Docker size uses local image bytes in decimal MB. Change is Wolfi minus Apache.'
+        'Each CVE counts once at its highest severity. Findings include repeated package matches.'
+        'Counts reflect detected packages and vendor advisories. Bundled dependencies can be missed.'
+    )
+    $summary | Set-Content "$out/comparison.md"
+    [pscustomobject]@{
+        Version = $version
+        Platform = $platform
+        ApacheMB = $before['Docker size (MB)']
+        WolfiMB = $after['Docker size (MB)']
+        ApacheCVEs = $before['Distinct CVEs']
+        WolfiCVEs = $after['Distinct CVEs']
+        ApacheOS = $before['OS CVEs']
+        WolfiOS = $after['OS CVEs']
+        ApacheJava = $before['Java CVEs']
+        WolfiJava = $after['Java CVEs']
+        ApacheId = $base.Id
+        WolfiId = $local.Id
+    }
+}
+
+$rows | Export-Csv dist/scan/comparison.csv
 $summary = @(
-    "# Flink image comparison ($platform)"
+    '# Flink image comparisons'
     ''
-    "- Apache Flink  $upstream"
-    "- Basis Wolfi  $wolfi ($($local.Id))"
+    "Trivy $($scanner.Version) | Vulnerability DB $($scanner.VulnerabilityDB.UpdatedAt) | Java DB $($scanner.JavaDB.UpdatedAt)"
     ''
-    "Scanned $([DateTime]::UtcNow.ToString('u')) with Trivy $($scanner.Version)."
-    "Vulnerability DB $($scanner.VulnerabilityDB.UpdatedAt) | Java DB $($scanner.JavaDB.UpdatedAt)"
-    ''
-    '| Metric               | Apache Flink | Basis Wolfi |      Change |'
-    '|:---------------------|-------------:|------------:|------------:|'
-    foreach ($key in $before.Keys) {
-        $diff = $after[$key] - $before[$key]
-        '| {0,-20} | {1,12} | {2,11} | {3,11:+0.#;-0.#;0} |' -f $key, $before[$key], $after[$key], $diff
+    '| Flink | Apache MB | Wolfi MB | Apache CVEs | Wolfi CVEs | Apache OS | Wolfi OS | Apache Java | Wolfi Java |'
+    '|:------|----------:|---------:|------------:|-----------:|----------:|---------:|------------:|-----------:|'
+    foreach ($r in $rows) {
+        "| [$($r.Version)]($($r.Version)/comparison.md) | $($r.ApacheMB) | $($r.WolfiMB) | $($r.ApacheCVEs) | $($r.WolfiCVEs) | $($r.ApacheOS) | $($r.WolfiOS) | $($r.ApacheJava) | $($r.WolfiJava) |"
     }
     ''
-    'Docker size uses local image bytes in decimal MB. Change is Wolfi minus Apache.'
-    'Each CVE counts once at its highest severity. Findings include repeated package matches.'
-    'Counts reflect detected packages and vendor advisories. Bundled dependencies can be missed.'
+    'Sizes are local Docker bytes in decimal MB. Each row compares the same Flink release.'
+    'Each CVE counts once per image. OS and Java counts can overlap. A zero means no detected matches.'
 )
-$summary | Set-Content "$out/comparison.md"
+$summary | Set-Content dist/scan/comparison.md
 $summary

@@ -6,7 +6,7 @@ description = "List Basis tasks"
 run = "mise tasks ls"
 
 [tasks.plan]
-description = "Show the resolved Bake target and local tags"
+description = "Show selected releases, upstream digests and local tags"
 run = "docker buildx bake --print"
 
 [tasks.shellcheck]
@@ -20,14 +20,14 @@ depends = ["shellcheck"]
 run = "docker buildx bake --check"
 
 [tasks.build]
-description = "Build flink-jvm and load both tags locally"
+description = "Build the selected Flink releases and load both tags per image"
 depends = ["check"]
-run = "docker buildx bake --load"
+run = "docker buildx bake --jobs 3 --load"
 
 [tasks.rebuild]
 description = "Refresh Wolfi packages and rebuild without cached layers"
 depends = ["check"]
-run = "docker buildx bake --no-cache --load"
+run = "docker buildx bake --jobs 3 --no-cache --load"
 
 [tasks.test]
 description = "Build once and run both Flink test suites"
@@ -49,10 +49,12 @@ depends = ["build"]
 tools = { trivy = "0.77.0" }
 run = "pwsh -NoProfile -File tools/scan.ps1"
 
+[tasks.verify]
+description = "Test both JREs, scan each release and verify image IDs across reports"
+depends = ["test", "scan"]
+run = "pwsh -NoProfile -File tools/verify.ps1"
+
 [tasks.export]
-description = "Write an OCI archive to dist/flink-jvm.tar"
+description = "Write a versioned OCI archive for each selected image"
 depends = ["check"]
-run = [
-  "pwsh -NoProfile -Command \"New-Item -ItemType Directory -Force dist | Out-Null\"",
-  "docker buildx bake flink-jvm --set flink-jvm.output=type=oci,dest=dist/flink-jvm.tar",
-]
+run = "pwsh -NoProfile -File tools/export.ps1"

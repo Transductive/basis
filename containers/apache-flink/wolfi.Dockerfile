@@ -1,5 +1,8 @@
-# Apache supplies the installed distribution and its Docker entrypoint.
-FROM docker.io/apache/flink:2.4.0-java21@sha256:19cf676469fd60b80d01be079782667c96ae4311903a3bad8455cf21983c0783 AS flink
+# check=skip=InvalidDefaultArgInFrom
+
+# Bake supplies a digest-pinned source for every release. No floating fallback.
+ARG FLINK_IMAGE
+FROM ${FLINK_IMAGE} AS flink
 
 FROM cgr.dev/chainguard/wolfi-base@sha256:046a67617955321254c25dcffa15f1e0d237249e244286edebf0e3a4ea526a22
 # Apache's entrypoint expects jemalloc under the Debian multiarch path.
@@ -21,11 +24,14 @@ ENV JAVA_VERSION=17
 ENV PATH="${FLINK_HOME}/bin:${PATH}"
 WORKDIR /opt/flink
 COPY --from=flink --chown=0:0 --chmod=0755 /docker-entrypoint.sh /docker-entrypoint.sh
-COPY --from=flink --chown=0:0 --chmod=go-w /opt/flink/ ./
+# Older releases contain owner-only directories. Normalize modes during COPY.
+COPY --from=flink --chown=0:0 --chmod=u=rwX,go=rX /opt/flink/ ./
 
 # Allow entrypoint config updates, log writes and new plugin links. The sticky
 # bit protects existing root-owned plugin directories against replacement.
-RUN chown -R flink:flink conf log && \
+ARG FLINK_VERSION
+RUN test -f "lib/flink-dist-$FLINK_VERSION.jar" && \
+    chown -R flink:flink conf log && \
     chgrp flink plugins && chmod 1775 plugins && \
     install -m 0600 -o flink -g flink /dev/null "$HOME/.flink-sql-history"
 

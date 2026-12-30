@@ -28,7 +28,7 @@ java -version 2>&1 | grep -F "version \"$expected_java."
 [[ -z $(JAVA_VERSION=17 basis-java true 2>&1) ]]
 warning=$(JAVA_VERSION=21 basis-java true 2>&1)
 [[ $warning == *"Java 21 support is experimental in Apache Flink $version."* ]]
-[[ $warning == *'flink-docs-release-2.4/'* ]]
+[[ $warning == *"https://nightlies.apache.org/flink/flink-docs-release-${version%.*}/docs/deployment/java_compatibility/#java-21" ]]
 if JAVA_VERSION=11 basis-java true 2>/dev/null; then
     echo 'Unsupported Java version was accepted' >&2
     exit 1
