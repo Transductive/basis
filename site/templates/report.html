@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% component findings(name, ids, url) %}
+<details data-ids="{{ ids | join(sep=' ') }}" data-prefix="{{ url }}">
+  <summary>{{ name }} <sup>{{ ids | length }}</sup><i class="chevron" aria-hidden="true"></i></summary>
+  <div class="ids">
+  {% for id in ids[:30] %}<a href="{{ url | safe }}{{ id | urlencode }}">{{ id }}</a>{% else %}None detected{% endfor %}
+  </div>
+  {% if ids | length > 30 %}<p class="note">Showing the first 30. <a href="#download">Download the full list</a>.</p>{% endif %}
+</details>
+{% endcomponent findings %}
+
+{% block content %}
+{% set report = load_data(path="static/scan.json") %}
+{% set r = [x for x in report.Releases if x.Key == page.extra.key] | first %}
+{% set path = "static/reports/" ~ r.Key ~ ".json" %}
+{% set diff = load_data(path=path) %}
+<article class="report">
+  <a class="back" href="/{{ r.Engine }}/#{{ r.Key }}">← {{ r.Engine | capitalize }} scans</a>
+  <header class="intro">
+    <h1>{{ r.Engine | capitalize }} <span>{{ r.Version }}</span></h1>
+    <p>{{ r.Repository }} · Wolfi · {{ r.Platform }}</p>
+    {{ <command r={r} /> }}
+    {{ <dates r={r} /> }}
+    <p class="pass">Java 17 and 21 passed smoke and cluster tests.</p>
+  </header>
+  <h2>Trivy CVEs</h2>
+  <p class="note">Trivy {{ report.Scanner.Version }} · <a href="/method/">How we count</a></p>
+  {{ <counts r={r} /> }}
+  {% for scanner in ["CVEs", "OSV"] %}
+    {% if scanner == "OSV" %}
+      <h2>OSV advisories</h2>
+      <p>OSV-Scanner found {{ diff.Apache.OSVCount }} distinct advisory IDs upstream and {{ diff.Basis.OSVCount }} in Basis. Multiple IDs can describe the same vulnerability.</p>
+      <p class="note">Basis scan · {{ diff.Basis.OSVScanned | date(format="%b %d, %Y · %H:%M UTC") }}</p>
+      {% set url = "https://osv.dev/vulnerability/" %}
+    {% else %}
+      {% set url = "https://www.cve.org/CVERecord?id=" %}
+    {% endif %}
+    <section class="lookup">
+      <input type="search" hidden aria-label="Search {{ scanner }} IDs" placeholder="Search all {% if scanner == 'OSV' %}advisory{% else %}CVE{% endif %} IDs">
+      {{ <findings name="Basis only" ids={diff[scanner].BasisOnly} url={url} /> }}
+      {{ <findings name="Both images" ids={diff[scanner].Both} url={url} /> }}
+      {{ <findings name="Upstream only" ids={diff[scanner].UpstreamOnly} url={url} /> }}
+    </section>
+  {% endfor %}
+  <h2>Image layers</h2>
+  <p>Dive lists each filesystem layer from base to top. Its wasted space estimate counts duplicated or overwritten files.</p>
+  <table>
+    <thead><tr><th>Metric</th><th>Upstream</th><th>Basis</th></tr></thead>
+    <tbody>
+      <tr><th>Docker size (MB)</th><td>{{ r.Apache.MB }}</td><td>{{ r.Basis.MB }}</td></tr>
+      <tr><th>Layers</th><td>{{ diff.Apache.Layers | length }}</td><td>{{ diff.Basis.Layers | length }}</td></tr>
+      <tr><th>Wasted space (MB)</th>{% for side in ["Apache","Basis"] %}<td>{{ (diff[side].InefficientBytes / 1000000) | round(precision=2) }}</td>{% endfor %}</tr>
+    </tbody>
+  </table>
+  {% for side in ["Apache","Basis"] %}
+  <details>
+    <summary>{% if side == "Apache" %}Upstream{% else %}Basis{% endif %} layer hashes <i class="chevron" aria-hidden="true"></i></summary>
+    <ol>{% for layer in diff[side].Layers %}<li>{{ layer.SizeBytes }} bytes<code>{{ layer.DigestID }}</code></li>{% endfor %}</ol>
+  </details>
+  {% endfor %}
+  <h2>Image identity</h2>
+  <h3>Upstream source</h3><code>{{ r.Source }}</code>
+  <h3>Basis image ID</h3><code>{{ r.Basis.ID }}</code>
+  <h3>Runtime fingerprint</h3><code>{{ r.Content }}</code>
+  {% if r.Publication %}<h3>Published digest</h3><code>{{ r.Publication.Digest }}</code>{% endif %}
+  <p id="download" class="back"><a href="/reports/{{ r.Key }}.json" download>Download all advisory IDs and layers ↓</a></p>
+</article>
+<script src="/basis.js" defer></script>
+{% endblock content %}

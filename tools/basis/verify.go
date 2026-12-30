@@ -31,6 +31,9 @@ func readResults(path string) (map[string]record, error) {
 			fields[k] = row[i]
 		}
 		key := fields["Version"]
+		if fields["Engine"] != "" {
+			key = fields["Engine"] + "-" + key
+		}
 		if java := fields["Java"]; java != "" {
 			key += "-j" + java
 		}
@@ -44,7 +47,7 @@ func readResults(path string) (map[string]record, error) {
 
 func verifyRelease(version, base, local string, scan record, tests map[string]map[string]record) (string, error) {
 	if scan["ApacheId"] != base || scan["WolfiId"] != local {
-		return "", fmt.Errorf("missing or stale scan for Flink %s", version)
+		return "", fmt.Errorf("missing or stale scan for %s", version)
 	}
 	row := fmt.Sprintf("| [%s](scan/%s/comparison.md) | %s | %s | %s | %s |", version, version, scan["ApacheMB"], scan["WolfiMB"], scan["ApacheCVEs"], scan["WolfiCVEs"])
 	for _, java := range jres {
@@ -73,8 +76,8 @@ func verify(rs []release) error {
 		}
 	}
 	var md strings.Builder
-	fmt.Fprintf(&md, "# Basis Flink verification\n\nAll linked tests passed. Image IDs matched the scans and local images at %s.\n\n", time.Now().UTC().Format(time.RFC3339))
-	md.WriteString("| Flink | Apache MB | Wolfi MB | Apache CVEs | Wolfi CVEs | Java 17 | Java 21 |\n|:---|---:|---:|---:|---:|:---|:---|\n")
+	fmt.Fprintf(&md, "# Basis verification\n\nAll linked tests passed. Image IDs matched the scans and local images at %s.\n\n", time.Now().UTC().Format(time.RFC3339))
+	md.WriteString("| Release | Apache MB | Wolfi MB | Apache CVEs | Wolfi CVEs | Java 17 | Java 21 |\n|:---|---:|---:|---:|---:|:---|:---|\n")
 	for _, r := range rs {
 		base, err := inspect(r.upstream)
 		if err != nil {
@@ -84,7 +87,7 @@ func verify(rs []release) error {
 		if err != nil {
 			return err
 		}
-		row, err := verifyRelease(r.version, base.ID, local.ID, scans[r.version], tests)
+		row, err := verifyRelease(r.key(), base.ID, local.ID, scans[r.key()], tests)
 		if err != nil {
 			return err
 		}

@@ -36,7 +36,7 @@ RUN test -f "lib/flink-dist-$FLINK_VERSION.jar" && \
     chgrp flink plugins && chmod 1775 plugins && \
     install -m 0600 -o flink -g flink /dev/null "$HOME/.flink-sql-history"
 
-COPY --chown=0:0 --chmod=0755 containers/apache-flink/basis-java.sh /usr/local/bin/basis-java
+COPY --chown=0:0 --chmod=0755 containers/basis-java.sh /usr/local/bin/basis-java
 LABEL org.opencontainers.image.title="Basis Flink JVM" \
       org.opencontainers.image.version="${FLINK_VERSION}" \
       org.opencontainers.image.vendor="Transductive"

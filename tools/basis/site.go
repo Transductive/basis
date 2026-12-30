@@ -1,11 +1,14 @@
 package main
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
+	"regexp"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -15,11 +18,44 @@ type scanImage struct {
 	MB      string
 	Counts  counts
 	Scanned time.Time
+	cves    []string
 }
 
 type scanPair struct {
+	Key, Engine, Repository               string
 	Version, Platform, Source, Tag, Alias string
 	Apache, Basis                         scanImage
+	Built                                 time.Time
+	Content                               string
+	Publication                           *publication
+}
+
+type publication struct {
+	Content, Digest string
+	Published       time.Time
+}
+
+// The first entry for an engine supplies the directory's latest FROM line.
+func newestFirst(a, b scanPair) int {
+	if a.Engine != b.Engine {
+		return strings.Compare(b.Engine, a.Engine)
+	}
+	// Bake versions consist of three decimal components. Compare numerically
+	// so a .10 patch takes precedence over .9.
+	return slices.CompareFunc(strings.Split(b.Version, "."), strings.Split(a.Version, "."), func(x, y string) int {
+		return cmp.Or(cmp.Compare(len(x), len(y)), strings.Compare(x, y))
+	})
+}
+
+func receipt(p publication, content string) (*publication, error) {
+	if p.Content != content {
+		return nil, nil
+	}
+	if !regexp.MustCompile("^sha256:[a-f0-9]{64}$").MatchString(p.Digest) || p.Published.IsZero() || p.Published.After(time.Now()) {
+		return nil, errors.New("invalid registry digest or publication timestamp")
+	}
+	p.Published = p.Published.UTC()
+	return &p, nil
 }
 
 func publicImage(path, id, mb string) (scanImage, error) {
@@ -31,7 +67,12 @@ func publicImage(path, id, mb string) (scanImage, error) {
 	if err != nil {
 		return scanImage{}, err
 	}
-	var meta struct{ CreatedAt time.Time }
+	var meta struct {
+		CreatedAt time.Time
+		Results   []struct {
+			Vulnerabilities []struct{ VulnerabilityID string }
+		}
+	}
 	if err := json.Unmarshal(data, &meta); err != nil {
 		return scanImage{}, err
 	}
@@ -43,13 +84,23 @@ func publicImage(path, id, mb string) (scanImage, error) {
 			totals[key] = 0
 		}
 	}
-	return scanImage{id, mb, totals, meta.CreatedAt.UTC().Truncate(time.Second)}, nil
+	var cves []string
+	for _, result := range meta.Results {
+		for _, v := range result.Vulnerabilities {
+			if strings.HasPrefix(v.VulnerabilityID, "CVE-") {
+				cves = append(cves, v.VulnerabilityID)
+			}
+		}
+	}
+	return scanImage{id, mb, totals, meta.CreatedAt.UTC().Truncate(time.Second), cves}, nil
 }
 
 // Check the IDs before replacing the public file.
 func snapshot(rs []release) error {
-	if os.Getenv("FLINK_VERSION") != "" || os.Getenv("FLINK_RELEASES") != "" {
-		return errors.New("unset FLINK_VERSION and FLINK_RELEASES to refresh the complete site")
+	for _, name := range []string{"FLINK_VERSION", "FLINK_RELEASES", "SPARK_VERSION", "SPARK_RELEASES"} {
+		if os.Getenv(name) != "" {
+			return fmt.Errorf("unset %s to refresh the complete site", name)
+		}
 	}
 	if err := verify(rs); err != nil {
 		return err
@@ -72,9 +123,18 @@ func snapshot(rs []release) error {
 	if report.Scanner.Version == "" || report.Scanner.VulnerabilityDB.UpdatedAt == "" || report.Scanner.JavaDB.UpdatedAt == "" {
 		return errors.New("incomplete Trivy database metadata")
 	}
+	data, err = os.ReadFile("site/publications.json")
+	if err != nil {
+		return err
+	}
+	var publications map[string]publication
+	if err := json.Unmarshal(data, &publications); err != nil {
+		return err
+	}
+	reports := map[string]comparison{}
 	for _, r := range rs {
-		row := rows[r.version]
-		dir := "dist/scan/" + r.version + "/"
+		row := rows[r.key()]
+		dir := "dist/scan/" + r.key() + "/"
 		a, err := publicImage(dir+"upstream.json", row["ApacheId"], row["ApacheMB"])
 		if err != nil {
 			return err
@@ -83,9 +143,36 @@ func snapshot(rs []release) error {
 		if err != nil {
 			return err
 		}
-		report.Releases = append(report.Releases, scanPair{r.version, row["Platform"], r.upstream, r.image, r.alias, a, b})
+		img, err := inspect(b.ID)
+		if err != nil {
+			return err
+		}
+		pair := scanPair{
+			Key: r.key(), Engine: r.engine, Repository: r.repository, Version: r.version,
+			Platform: row["Platform"], Source: r.upstream, Tag: r.image, Alias: r.alias,
+			Apache: a, Basis: b, Built: img.Created.UTC().Truncate(time.Second), Content: img.fingerprint(),
+		}
+		pair.Publication, err = receipt(publications[r.image], pair.Content)
+		if err != nil {
+			return err
+		}
+		reports[r.key()], err = reportFor(pair)
+		if err != nil {
+			return fmt.Errorf("%s audit: %w", r.key(), err)
+		}
+		report.Releases = append(report.Releases, pair)
 	}
-	slices.Reverse(report.Releases)
+	for _, dir := range []string{"site/static/reports", "site/content/reports"} {
+		if err := os.MkdirAll(dir, 0755); err != nil {
+			return err
+		}
+	}
+	for key, report := range reports {
+		if err := writeReport(key, report); err != nil {
+			return err
+		}
+	}
+	slices.SortFunc(report.Releases, newestFirst)
 	data, err = json.MarshalIndent(report, "", "  ")
 	if err != nil {
 		return err

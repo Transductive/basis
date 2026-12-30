@@ -107,22 +107,15 @@ func compare(r release, scanner string) ([]string, error) {
 		return nil, err
 	}
 	platform := local.OS + "/" + local.Architecture
-	fmt.Printf("Comparing Flink %s on %s\n", r.version, platform)
-	base, err := inspect(r.upstream)
+	fmt.Printf("Comparing %s on %s\n", r.key(), platform)
+	base, err := r.upstreamImage(platform)
 	if err != nil {
-		// Remote builders may have the source only in the build cache.
-		if err := run(os.Stderr, "docker", "pull", "--quiet", "--platform", platform, r.upstream); err != nil {
-			return nil, err
-		}
-		base, err = inspect(r.upstream)
-		if err != nil {
-			return nil, err
-		}
+		return nil, err
 	}
 	if base.OS != local.OS || base.Architecture != local.Architecture {
 		return nil, fmt.Errorf("platform mismatch for %s", r.version)
 	}
-	dir := "dist/scan/" + r.version + "/"
+	dir := "dist/scan/" + r.key() + "/"
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return nil, err
 	}
@@ -136,9 +129,9 @@ func compare(r release, scanner string) ([]string, error) {
 	}
 
 	var md strings.Builder
-	fmt.Fprintf(&md, "# Flink %s image comparison (%s)\n\n- Apache Flink  %s\n- Basis Wolfi  %s (%s)\n\n", r.version, platform, r.upstream, r.image, local.ID)
+	fmt.Fprintf(&md, "# %s image comparison (%s)\n\n- Apache  %s\n- Basis Wolfi  %s (%s)\n\n", r.key(), platform, r.upstream, r.image, local.ID)
 	fmt.Fprintf(&md, "Scanned %s with %s\n\n", time.Now().UTC().Format(time.RFC3339), scanner)
-	md.WriteString("| Metric | Apache Flink | Basis Wolfi | Change |\n|:---|---:|---:|---:|\n")
+	md.WriteString("| Metric | Apache | Basis Wolfi | Change |\n|:---|---:|---:|---:|\n")
 	mb := func(img image) float64 { return float64((img.Size+50000)/100000) / 10 }
 	fmt.Fprintf(&md, "| Docker size (MB) | %.1f | %.1f | %+.1f |\n", mb(base), mb(local), mb(local)-mb(base))
 	for _, key := range metrics {
@@ -149,7 +142,7 @@ func compare(r release, scanner string) ([]string, error) {
 	for _, key := range []string{"Distinct CVEs", "OS CVEs", "Java CVEs"} {
 		row = append(row, strconv.Itoa(a[key]), strconv.Itoa(b[key]))
 	}
-	return append(row, base.ID, local.ID), os.WriteFile(dir+"comparison.md", []byte(md.String()), 0644)
+	return append(row, base.ID, local.ID, r.engine), os.WriteFile(dir+"comparison.md", []byte(md.String()), 0644)
 }
 
 func scan(rs []release) error {
@@ -174,17 +167,17 @@ func scan(rs []release) error {
 		return err
 	}
 	scanner := fmt.Sprintf("Trivy %s | Vulnerability DB %s | Java DB %s", info.Version, info.VulnerabilityDB.UpdatedAt, info.JavaDB.UpdatedAt)
-	rows := [][]string{{"Version", "Platform", "ApacheMB", "WolfiMB", "ApacheCVEs", "WolfiCVEs", "ApacheOS", "WolfiOS", "ApacheJava", "WolfiJava", "ApacheId", "WolfiId"}}
+	rows := [][]string{{"Version", "Platform", "ApacheMB", "WolfiMB", "ApacheCVEs", "WolfiCVEs", "ApacheOS", "WolfiOS", "ApacheJava", "WolfiJava", "ApacheId", "WolfiId", "Engine"}}
 	var md strings.Builder
-	fmt.Fprintf(&md, "# Flink image comparisons\n\n%s\n\n", scanner)
-	md.WriteString("| Flink | Apache MB | Wolfi MB | Apache CVEs | Wolfi CVEs | Apache OS | Wolfi OS | Apache Java | Wolfi Java |\n|:---|---:|---:|---:|---:|---:|---:|---:|---:|\n")
+	fmt.Fprintf(&md, "# Basis image comparisons\n\n%s\n\n", scanner)
+	md.WriteString("| Release | Apache MB | Wolfi MB | Apache CVEs | Wolfi CVEs | Apache OS | Wolfi OS | Apache Java | Wolfi Java |\n|:---|---:|---:|---:|---:|---:|---:|---:|---:|\n")
 	for _, r := range rs {
 		row, err := compare(r, scanner)
 		if err != nil {
-			return fmt.Errorf("Flink %s: %w", r.version, err)
+			return fmt.Errorf("%s: %w", r.key(), err)
 		}
 		rows = append(rows, row)
-		fmt.Fprintf(&md, "| [%s](%s/comparison.md) | %s |\n", r.version, r.version, strings.Join(row[2:10], " | "))
+		fmt.Fprintf(&md, "| [%s](%s/comparison.md) | %s |\n", r.key(), r.key(), strings.Join(row[2:10], " | "))
 	}
 	md.WriteString("\nSizes are local Docker bytes in decimal MB. Each CVE counts once per image. OS and Java counts can overlap. A zero means no detected matches.\n")
 	if err := writeCSV("dist/scan/comparison.csv", rows); err != nil {

@@ -19,7 +19,7 @@ func testSuite(suite string, rs []release) error {
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return err
 	}
-	rows := [][]string{{"Version", "Image", "Id", "Java", "Status"}}
+	rows := [][]string{{"Version", "Image", "Id", "Java", "Status", "Engine"}}
 	failed := 0
 	for _, r := range rs {
 		local, err := r.localImage()
@@ -32,14 +32,14 @@ func testSuite(suite string, rs []release) error {
 		var wg sync.WaitGroup
 		for i, java := range jres {
 			wg.Go(func() {
-				path := dir + r.version + "-j" + java + ".log"
+				path := dir + r.key() + "-j" + java + ".log"
 				status := "PASS"
-				if err := testCase(path, suite, local.ID, r.version, java); err != nil {
+				if err := testCase(path, suite, local.ID, r, java); err != nil {
 					status = "FAIL"
 					fmt.Fprintf(os.Stderr, "%s: %v\n", path, err)
 				}
-				fmt.Printf("%s %s Flink %s Java %s (%s)\n", status, suite, r.version, java, path)
-				results[i] = []string{r.version, r.image, local.ID, java, status}
+				fmt.Printf("%s %s %s Java %s (%s)\n", status, suite, r.key(), java, path)
+				results[i] = []string{r.version, r.image, local.ID, java, status, r.engine}
 			})
 		}
 		wg.Wait()
@@ -68,38 +68,49 @@ func runArgs(java string) []string {
 	return args
 }
 
-func testCase(path, suite, id, version, java string) error {
+func testCase(path, suite, id string, r release, java string) error {
 	log, err := os.Create(path)
 	if err != nil {
 		return err
 	}
 	defer log.Close()
-	fmt.Fprintf(log, "Testing Flink %s on Java %s (%s)\n", version, java, id)
+	fmt.Fprintf(log, "Testing %s on Java %s (%s)\n", r.key(), java, id)
 	args := runArgs(java)
 	if suite == "cluster" {
-		return cluster(log, args, id, java)
+		return cluster(log, args, id, java, r.engine)
 	}
-	script, err := os.Open("tests/smoke.sh")
+	script, err := os.Open("tests/" + r.engine + "-smoke.sh")
 	if err != nil {
 		return err
 	}
 	defer script.Close()
-	args = append(args, "--rm", "-i", "--network=none", "--hostname=localhost", id, "bash", "-s", "--", version, java)
+	args = append(args, "--rm", "-i", "--network=none", "--hostname=localhost", id, "bash", "-s", "--", r.version, java)
 	cmd := exec.Command("docker", args...)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = script, log, log
 	return cmd.Run()
 }
 
-func cluster(log io.Writer, args []string, id, java string) (err error) {
+func cluster(log io.Writer, args []string, id, java, engine string) (err error) {
 	network, err := output("docker", "network", "create", "--internal", "basis-"+strings.ToLower(rand.Text()))
 	if err != nil {
 		return err
 	}
 	defer func() { err = errors.Join(err, run(log, "docker", "network", "rm", network)) }()
 
-	args = append(args, "-d", "--network", network, "-e", "JOB_MANAGER_RPC_ADDRESS=jm", "-e", "FLINK_PROPERTIES=rest.address: jm")
-	start := func(alias, role string) (string, error) {
-		return output("docker", append(args, "--network-alias", alias, id, role)...)
+	args = append(args, "-d", "--network", network)
+	master, worker := []string{"jobmanager"}, []string{"taskmanager"}
+	ready := "Successful registration at resource manager"
+	job := []string{"flink", "run", "-m", "jm:8081", "-p", "1", "examples/streaming/WordCount.jar"}
+	if engine == "spark" {
+		master = []string{"spark-class", "org.apache.spark.deploy.master.Master", "--host", "jm", "--port", "7077"}
+		worker = []string{"spark-class", "org.apache.spark.deploy.worker.Worker", "--host", "tm", "--cores", "2", "--memory", "2g", "spark://jm:7077"}
+		ready = "Successfully registered with master"
+		job = []string{"spark-submit", "--master", "spark://jm:7077", "--conf", "spark.driver.host=jm", "--conf", "spark.ui.enabled=false", "/opt/spark/examples/src/main/python/pi.py", "4"}
+	} else {
+		args = append(args, "-e", "JOB_MANAGER_RPC_ADDRESS=jm", "-e", "FLINK_PROPERTIES=rest.address: jm")
+	}
+	start := func(alias string, command []string) (string, error) {
+		return output("docker", append(append(args, "--network-alias", alias, id), command...)...)
 	}
 	cleanup := func(container string) {
 		if err != nil {
@@ -107,12 +118,12 @@ func cluster(log io.Writer, args []string, id, java string) (err error) {
 		}
 		err = errors.Join(err, run(log, "docker", "rm", "-f", container))
 	}
-	jm, err := start("jm", "jobmanager")
+	jm, err := start("jm", master)
 	if err != nil {
 		return err
 	}
 	defer cleanup(jm)
-	tm, err := start("tm", "taskmanager")
+	tm, err := start("tm", worker)
 	if err != nil {
 		return err
 	}
@@ -124,7 +135,7 @@ func cluster(log io.Writer, args []string, id, java string) (err error) {
 		if e != nil {
 			return fmt.Errorf("taskmanager logs: %w: %s", e, logs)
 		}
-		if strings.Contains(string(logs), "Successful registration at resource manager") {
+		if strings.Contains(string(logs), ready) {
 			break
 		}
 		running, e := output("docker", "inspect", "--format", "{{.State.Running}}", jm, tm)
@@ -132,10 +143,10 @@ func cluster(log io.Writer, args []string, id, java string) (err error) {
 			return e
 		}
 		if strings.Contains(running, "false") {
-			return errors.New("Flink exited before registration")
+			return errors.New("cluster exited before registration")
 		}
 		if time.Now().After(deadline) {
-			return errors.New("TaskManager registration timed out")
+			return errors.New("worker registration timed out")
 		}
 		time.Sleep(time.Second)
 	}
@@ -148,5 +159,5 @@ func cluster(log io.Writer, args []string, id, java string) (err error) {
 			return fmt.Errorf("expected Java %s, got %s", java, binary)
 		}
 	}
-	return run(log, "docker", "exec", jm, "timeout", "90", "basis-java", "flink", "run", "-m", "jm:8081", "-p", "1", "examples/streaming/WordCount.jar")
+	return run(log, "docker", append([]string{"exec", jm, "timeout", "90", "basis-java"}, job...)...)
 }

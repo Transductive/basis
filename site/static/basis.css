@@ -34,11 +34,11 @@ sup {color:var(--muted); font:12px var(--mono); vertical-align:super; letter-spa
 p {line-height:1.55}
 .intro p {margin:0; color:var(--muted)}
 code,pre {font:13px/1.6 var(--mono)}
-.intro .command {position:relative; display:flex; align-items:center; gap:12px; margin-top:18px; padding:6px 9px 6px 13px; width:fit-content; min-height:40px; border:1px solid var(--line); border-radius:7px; background:var(--surface); color:var(--text)}
+.command {position:relative; display:flex; align-items:center; gap:10px; margin-top:12px; padding:6px 9px 6px 13px; width:fit-content; max-width:100%; min-height:40px; border:1px solid var(--line); border-radius:7px; background:var(--surface); color:var(--text)}
 .command button {padding:5px; border:0; border-radius:4px; background:none; color:var(--accent); cursor:pointer}
 .command button:hover {background:var(--bg)}
 .command svg {display:block}
-.command span {position:absolute; left:0; top:108%; color:var(--accent); font:11px var(--mono)}
+.command span {position:absolute; left:0; bottom:90%; background:var(--surface); padding:2px 6px; color:var(--accent); font:11px var(--mono)}
 .heading,.scan-meta {justify-content:space-between}
 .legend,.scan-meta,.note,footer,.info {font:12px/1.6 var(--mono); color:var(--muted)}
 .legend span {display:flex; gap:7px; align-items:center}
@@ -86,16 +86,16 @@ article pre {background:var(--surface); padding:14px; border:1px solid var(--lin
 article li {margin:8px 0}
 .back {margin-top:32px; font:13px var(--mono)}
 @media (max-width:680px) {
- .grid {grid-template-columns:58px 1fr 132px 10px; gap:12px}
+ .grid {grid-template-columns:62px 1fr 132px 10px; gap:12px}
  .values {font-size:12px}
  .values span {padding-inline:0}
  .compare {gap:6px}
  .breakdown {grid-template-columns:1fr}
 }
 @media (max-width:520px) {
- .grid {grid-template-columns:44px 1fr 119px 8px; gap:8px}
+ .grid {grid-template-columns:52px 1fr 119px 8px; gap:8px}
  .intro {margin-bottom:38px}
- .intro .command {gap:4px; padding-inline:8px}
+ .command {gap:4px; padding-inline:8px}
  .command code {font-size:clamp(11px,3.35vw,13px)}
  .legend {gap:10px}
  .legend,.scan-meta,.labels,.note {font-size:11px}
@@ -113,6 +113,55 @@ article li {margin:8px 0}
 }
 @media (max-width:360px) {
  main,footer {width:calc(100% - 28px)}
- .grid {grid-template-columns:43px 1fr 104px 8px; gap:6px}
+ .grid {grid-template-columns:48px 1fr 104px 8px; gap:6px}
  .labels {font-size:10px}
+}
+
+.command code {overflow-wrap:anywhere; user-select:all}
+.info .command {width:100%; justify-content:space-between; margin:0 0 8px; padding-inline:8px; gap:4px}
+.breakdown>* {min-width:0}
+.dates {display:grid; grid-template-columns:max-content auto; gap:6px 13px; margin:20px 0; font:12px/1.5 var(--mono); color:var(--muted)}
+.dates dd {margin:0; color:var(--text)}
+.info .deep {display:inline-block; margin-top:12px}
+.report h1 {margin-top:22px; font-size:clamp(40px,8vw,58px)}
+.report table {margin:18px 0; font-size:14px}
+.report summary {display:flex; align-items:center; gap:10px; padding-right:8px}
+.report summary:hover {color:var(--accent)}
+.report .chevron {margin-left:auto}
+.report details[open] {padding-bottom:16px}
+.ids {display:flex; flex-wrap:wrap; gap:10px 18px; font:13px var(--mono)}
+.report li {font:12px/1.6 var(--mono)}
+.report li code {display:block; color:var(--muted)}
+.report .pass {color:var(--accent); font-size:14px}
+@media (max-width:740px) {
+ .dates {font-size:11px; column-gap:8px}
+}
+@media (max-width:565px) {
+ .info code {font-size:11px}
+ .report table {font-size:12px}
+ .report ol {padding-left:22px}
+ .report li code {font-size:11px}
+}
+.lookup input {width:100%; padding:10px 12px; border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:6px; font:13px var(--mono); margin-top:18px}
+.report li code {user-select:all}
+.report h3+code {user-select:all}
+.family h1 {margin-top:24px; font-size:clamp(38px,8vw,58px)}
+.family .command {margin-top:20px}
+.directory .labels {border:0; padding:0 32px 0 0}
+.directory ul {margin:14px 0 0; padding:0; list-style:none}
+.directory li {border-top:1px solid var(--line)}
+.directory a {display:grid; grid-template-columns:1fr auto 16px; align-items:center; gap:16px; padding:22px 0; color:var(--text); text-decoration:none}
+.directory strong {font-size:21px; letter-spacing:-.04em; font-weight:650}
+.directory code,.directory small {display:block; font:13px/1.6 var(--mono); color:var(--muted); margin-top:5px}
+.directory .version {text-align:right; font:600 16px var(--mono); color:var(--accent)}
+.directory small {font-size:12px}
+.directory a>span:last-child {font-size:20px; color:var(--accent)}
+.directory a:hover strong {color:var(--accent); text-decoration:underline}
+body:has(.directory) footer {margin-top:0}
+@media (max-width:520px) {
+ .directory a {gap:9px}
+ .directory .labels {padding-right:25px}
+ .directory code,.directory small {font-size:11px}
+ .directory strong {font-size:19px}
+ .directory .version {font-size:14px}
 }

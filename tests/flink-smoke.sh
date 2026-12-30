@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs inside the image, through its normal entrypoint.
+# Runs through the Flink image's normal entrypoint.
 set -euo pipefail
 trap 'echo "Failed at line $LINENO: $BASH_COMMAND" >&2' ERR
 

@@ -19,41 +19,41 @@ depends = ["tool:test"]
 run = "go build -o ./dist/ ./tools/basis"
 
 [tasks.shellcheck]
-description = "Lint the Flink JVM launcher and Bash tests"
+description = "Lint the shared Java launcher and Bash tests"
 tools = { shellcheck = "0.12.0" }
-run = "shellcheck containers/apache-flink/basis-java.sh tests/smoke.sh"
+run = "shellcheck containers/basis-java.sh tests/flink-smoke.sh tests/spark-smoke.sh"
 
 [tasks.check]
-description = "Lint Bash and check the Wolfi Dockerfile and Bake configuration"
+description = "Lint Bash and check the Wolfi Dockerfiles and Bake configuration"
 depends = ["shellcheck"]
 run = "docker buildx bake --check"
 
 [tasks.build]
-description = "Build the selected Flink releases and load both tags per image"
-depends = ["check"]
-run = "docker buildx bake --jobs 3 --load"
+description = "Build changed images and load both tags per image"
+depends = ["check", "tool:build"]
+run = '"./dist/basis" build'
 
 [tasks.rebuild]
 description = "Refresh Wolfi packages and rebuild without cached layers"
-depends = ["check"]
-run = "docker buildx bake --jobs 3 --no-cache --load"
+depends = ["check", "tool:build"]
+run = '"./dist/basis" rebuild'
 
 [tasks.test]
-description = "Build once and run both Flink test suites"
+description = "Build once and run both test suites"
 depends = ["test:smoke", "test:cluster"]
 
 [tasks."test:smoke"]
-description = "Build and run the offline Flink smoke tests"
+description = "Build and run the offline smoke tests"
 depends = ["build", "tool:build"]
 run = '"./dist/basis" smoke'
 
 [tasks."test:cluster"]
-description = "Build and run WordCount with a JobManager and a TaskManager"
+description = "Build and run a job on each private cluster"
 depends = ["build", "tool:build"]
 run = '"./dist/basis" cluster'
 
 [tasks.scan]
-description = "Compare local image sizes and CVEs against the pinned Apache Flink image"
+description = "Compare local image sizes and CVEs against the pinned Apache images"
 depends = ["build", "tool:build"]
 tools = { trivy = "0.77.0" }
 run = '"./dist/basis" scan'
@@ -62,6 +62,12 @@ run = '"./dist/basis" scan'
 description = "Test both JREs, scan each release and verify image IDs across reports"
 depends = ["test", "scan"]
 run = '"./dist/basis" verify'
+
+[tasks.audit]
+description = "Analyze Docker layers with Dive and advisories with OSV-Scanner"
+depends = ["build"]
+tools = { dive = "0.13.1", osv-scanner = "2.8.1" }
+run = '"./dist/basis" audit'
 
 [tasks.export]
 description = "Write a versioned OCI archive for each selected image"
@@ -80,6 +86,6 @@ run = "zola --root site serve"
 
 [tasks."site:refresh"]
 description = "Verify every release and rebuild the site with fresh scan results"
-depends = ["test", "scan"]
+depends = ["test", "scan", "audit"]
 tools = { zola = "0.23.6" }
 run = ['"./dist/basis" snapshot', "zola --root site build"]

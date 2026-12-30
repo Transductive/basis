@@ -23,8 +23,36 @@ variable "FLINK_VERSION" {
   default = ""
 }
 
+variable "SPARK_RELEASES" {
+  type = map(string)
+  default = {
+    "4.1.4" = "sha256:847f91f8bb2f28d632064dfe632d423020f8fd60b27c7704c0e5bf5b0c6432c7"
+  }
+}
+
+variable "SPARK_VERSION" {
+  default = ""
+  validation {
+    condition = SPARK_VERSION == "" || FLINK_VERSION == ""
+    error_message = "Select either SPARK_VERSION or FLINK_VERSION."
+  }
+}
+
 group "default" {
-  targets = ["flink-jvm"]
+  targets = FLINK_VERSION != "" ? ["flink-jvm"] : SPARK_VERSION != "" ? ["spark-jvm-python3"] : ["flink-jvm", "spark-jvm-python3"]
+}
+
+target "spark-jvm-python3" {
+  name = "spark-${replace(version, ".", "-")}"
+  matrix = {
+    version = SPARK_VERSION == "" ? keys(SPARK_RELEASES) : [SPARK_VERSION]
+  }
+  dockerfile = "containers/apache-spark/wolfi.Dockerfile"
+  args = {
+    SPARK_IMAGE = "docker.io/apache/spark:${version}-scala2.13-java21-python3-ubuntu@${SPARK_RELEASES[version]}"
+    SPARK_VERSION = version
+  }
+  tags = ["basis/spark-jvm-python3:${version}", "basis/spark-jvm-python3:${version}-wolfi"]
 }
 
 target "flink-jvm" {

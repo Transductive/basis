@@ -1,66 +1,27 @@
 {% extends "base.html" %}
 {% block content %}
 {% set report = load_data(path="static/scan.json") %}
-{% set latest = report.Releases | first %}
-{% set max_count = 1 %}
-{% for r in report.Releases %}
-  {% for image in [r.Apache, r.Basis] %}
-    {% if image.Counts["Distinct CVEs"] > max_count %}{% set_global max_count = image.Counts["Distinct CVEs"] %}{% endif %}
-  {% endfor %}
-{% endfor %}
 <header class="intro">
   <h1>Basis<span>.</span></h1>
-  <p>Apache Flink on Wolfi, with Java 17, Java 21 and Scala.</p>
-  <p class="command"><code>FROM {{ latest.Tag }}</code><button hidden title="Copy Dockerfile line" data-copy="FROM {{ latest.Tag }}" aria-label="Copy Dockerfile line"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M13 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h1"/></svg></button><span role="status"></span></p>
+  <p>Hardened container images on Wolfi. Compare each release with upstream.</p>
 </header>
-<section aria-labelledby="scans">
-  <div class="heading">
-    <h2 id="scans">Image scans <sup>{{ report.Releases | length }}</sup></h2>
-    <div class="legend"><span>Apache</span><span>Basis</span></div>
-  </div>
-  <div class="scan-meta">
-    <span>Trivy {{ report.Scanner.Version }} · <time datetime="{{ latest.Basis.Scanned }}">{{ latest.Basis.Scanned | date(format="%b %d, %Y · %H:%M UTC") }}</time></span>
-    <a href="/method/">How we count</a>
-  </div>
-  <div class="grid labels" aria-hidden="true"><span>Flink</span><span>Distinct CVEs</span><span>Size (MB)</span><span></span></div>
-  {% for r in report.Releases %}
-  {% set a = r.Apache.Counts["Distinct CVEs"] %}
-  {% set b = r.Basis.Counts["Distinct CVEs"] %}
-  <details id="flink-{{ r.Version }}">
-    <summary class="grid" aria-label="Flink {{ r.Version }}. Apache {{ a }} CVEs, {{ r.Apache.MB }} MB. Basis {{ b }} CVEs, {{ r.Basis.MB }} MB.">
-      <strong>{{ r.Version }}</strong>
-      <span class="compare">
-        <span class="bars" aria-hidden="true"><i style="width:{{ a / max_count * 100 }}%"></i><i style="width:{{ b / max_count * 100 }}%"></i></span>
-        <span class="values">{{ a }} <span>→</span> <b>{{ b }}</b></span>
-      </span>
-      <span class="values">{{ r.Apache.MB }} <span>→</span> <b>{{ r.Basis.MB }}</b></span>
-      <i class="chevron" aria-hidden="true"></i>
-    </summary>
-    <div class="breakdown">
-      <div>
-        <table>
-          <caption class="sr">Flink {{ r.Version }} CVEs</caption>
-          <thead><tr><th scope="col">CVEs</th><th scope="col">Apache</th><th scope="col">Basis</th></tr></thead>
-          <tbody>
-          {% for key in ["Critical","High","Medium","Low","Unknown","With a published fix","OS CVEs","Java CVEs"] %}
-          <tr><th scope="row">{{ key }}</th><td>{{ r.Apache.Counts[key] }}</td><td>{{ r.Basis.Counts[key] }}</td></tr>
-          {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      <div class="info">
-        <h3>Image tags</h3>
-        <code>{{ r.Tag }}</code><code>{{ r.Alias }}</code>
-        <h3>Test results</h3>
-        <p class="pass">Java 17 and 21 passed smoke and cluster tests on {{ r.Platform }}.</p>
-        <h3>Scan details</h3>
-        <p>{{ r.Basis.Scanned | date(format="%b %d, %Y · %H:%M UTC") }}</p>
-        <a href="#flink-{{ r.Version }}">Permalink</a> · <a href="/scan.json" download>Image IDs and counts ↓</a>
-      </div>
-    </div>
-  </details>
-  {% endfor %}
-  <p class="note">Each row compares the same Flink release. Zero means Trivy detected no matching CVEs. Sizes reflect local Docker storage.</p>
+<section class="directory" aria-labelledby="images">
+  {% set engines = [x.Engine for x in report.Releases] | unique %}
+  <div class="heading"><h2 id="images">Images <sup>{{ engines | length }}</sup></h2><span class="labels">Latest release</span></div>
+  <ul>
+    {% for engine in engines %}
+    {% set family = get_page(path=engine ~ ".md") %}
+    {% set releases = [x for x in report.Releases if x.Engine == engine] %}
+    {% set latest = releases | first %}
+    <li>
+      <a href="/{{ engine }}/" data-engine="{{ engine }}">
+        <span><strong>{{ family.title }}</strong><code>basis/{{ latest.Repository }}</code></span>
+        <span class="version">{{ latest.Version }}<small>{{ releases | length }} {% if releases | length == 1 %}release{% else %}releases{% endif %}</small></span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
 </section>
 <script src="/basis.js" defer></script>
 {% endblock content %}

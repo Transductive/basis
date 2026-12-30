@@ -10,6 +10,62 @@
   },
   "Releases": [
     {
+      "Key": "spark-4.1.4",
+      "Engine": "spark",
+      "Repository": "spark-jvm-python3",
+      "Version": "4.1.4",
+      "Platform": "linux/amd64",
+      "Source": "docker.io/apache/spark:4.1.4-scala2.13-java21-python3-ubuntu@sha256:847f91f8bb2f28d632064dfe632d423020f8fd60b27c7704c0e5bf5b0c6432c7",
+      "Tag": "basis/spark-jvm-python3:4.1.4",
+      "Alias": "basis/spark-jvm-python3:4.1.4-wolfi",
+      "Apache": {
+        "ID": "sha256:847f91f8bb2f28d632064dfe632d423020f8fd60b27c7704c0e5bf5b0c6432c7",
+        "MB": "2183.9",
+        "Counts": {
+          "CVE findings": 5468,
+          "Critical": 59,
+          "Distinct CVEs": 4769,
+          "High": 1023,
+          "Java CVEs": 111,
+          "Java packages": 516,
+          "Low": 1964,
+          "Medium": 1723,
+          "OS CVEs": 4658,
+          "OS packages": 265,
+          "Other advisory IDs": 1,
+          "Unknown": 0,
+          "With a published fix": 1605
+        },
+        "Scanned": "2026-12-30T04:58:10Z"
+      },
+      "Basis": {
+        "ID": "sha256:bdd11043e80eab3afb0a601f3946ce2354a40d443e1546de79bd98953be1d5f2",
+        "MB": "1511.4",
+        "Counts": {
+          "CVE findings": 188,
+          "Critical": 2,
+          "Distinct CVEs": 111,
+          "High": 50,
+          "Java CVEs": 111,
+          "Java packages": 516,
+          "Low": 3,
+          "Medium": 56,
+          "OS CVEs": 0,
+          "OS packages": 66,
+          "Other advisory IDs": 1,
+          "Unknown": 0,
+          "With a published fix": 103
+        },
+        "Scanned": "2026-12-30T04:58:26Z"
+      },
+      "Built": "2026-12-30T04:54:23Z",
+      "Content": "sha256:55847222465d281f129cbf69a915545698cf8758d7f6b48640493128130da2d2",
+      "Publication": null
+    },
+    {
+      "Key": "flink-2.4.0",
+      "Engine": "flink",
+      "Repository": "flink-jvm",
       "Version": "2.4.0",
       "Platform": "linux/amd64",
       "Source": "docker.io/apache/flink:2.4.0-java21@sha256:19cf676469fd60b80d01be079782667c96ae4311903a3bad8455cf21983c0783",
@@ -33,10 +89,10 @@
           "Unknown": 0,
           "With a published fix": 29
         },
-        "Scanned": "2026-12-30T04:40:13Z"
+        "Scanned": "2026-12-30T04:57:33Z"
       },
       "Basis": {
-        "ID": "sha256:d54849273cde6a752045e3fac990e84df34788f190660af546626c948fd42879",
+        "ID": "sha256:a68ae2f6d382826997cd7997985693211c5b44f2c882fb124b1e7dedbb42c4b0",
         "MB": "1742.9",
         "Counts": {
           "CVE findings": 0,
@@ -53,10 +109,16 @@
           "Unknown": 0,
           "With a published fix": 0
         },
-        "Scanned": "2026-12-30T04:40:23Z"
-      }
+        "Scanned": "2026-12-30T04:57:47Z"
+      },
+      "Built": "2026-12-30T04:54:23Z",
+      "Content": "sha256:72b17c40221f86c30f847172a131179dfdc23e26d3480960ffb3e05ce99eede8",
+      "Publication": null
     },
     {
+      "Key": "flink-2.3.1",
+      "Engine": "flink",
+      "Repository": "flink-jvm",
       "Version": "2.3.1",
       "Platform": "linux/amd64",
       "Source": "docker.io/apache/flink:2.3.1-java21@sha256:ffa2c9b4449f0538ade31a8e6893de7c4780e8fa991f1a6f1744c18504d74ea8",
@@ -80,10 +142,10 @@
           "Unknown": 0,
           "With a published fix": 35
         },
-        "Scanned": "2026-12-30T04:40:02Z"
+        "Scanned": "2026-12-30T04:57:32Z"
       },
       "Basis": {
-        "ID": "sha256:b730d7905df96c1eb7ce090ad9c2ad60ea24d405425de463148626cda01dd327",
+        "ID": "sha256:809ce34d921c398fe03e4b02d15139fdb415f470c011d182569e9476a50ebaef",
         "MB": "1723.0",
         "Counts": {
           "CVE findings": 6,
@@ -100,10 +162,16 @@
           "Unknown": 0,
           "With a published fix": 6
         },
-        "Scanned": "2026-12-30T04:40:12Z"
-      }
+        "Scanned": "2026-12-30T04:57:33Z"
+      },
+      "Built": "2026-12-30T04:54:22Z",
+      "Content": "sha256:e917fddf911a1d33d7fbee5ebfe79ad60f85a49e9cdeadb2ab5fbd574fd84257",
+      "Publication": null
     },
     {
+      "Key": "flink-2.3.0",
+      "Engine": "flink",
+      "Repository": "flink-jvm",
       "Version": "2.3.0",
       "Platform": "linux/amd64",
       "Source": "docker.io/apache/flink:2.3.0-java21@sha256:83a4c4d3ab3778558e57864a2bc06115a634332ef2c06596ef8a95ba324aba2d",
@@ -127,10 +195,10 @@
           "Unknown": 0,
           "With a published fix": 92
         },
-        "Scanned": "2026-12-30T04:39:51Z"
+        "Scanned": "2026-12-30T04:57:32Z"
       },
       "Basis": {
-        "ID": "sha256:372d5598f17d4afa37b1a1c72f55ac08184a2360f08e060c9afc5c2e36aa3930",
+        "ID": "sha256:83644f7416f838c1e18174fe210ea2897fd47e7435a11e029a3d20263d7a1e25",
         "MB": "1729.1",
         "Counts": {
           "CVE findings": 6,
@@ -147,10 +215,16 @@
           "Unknown": 0,
           "With a published fix": 6
         },
-        "Scanned": "2026-12-30T04:40:02Z"
-      }
+        "Scanned": "2026-12-30T04:57:32Z"
+      },
+      "Built": "2026-12-30T04:54:22Z",
+      "Content": "sha256:99f22d15ba482d59a41f5cff974b1a72023bd816a4f42a7b601eae1287483430",
+      "Publication": null
     },
     {
+      "Key": "flink-2.2.2",
+      "Engine": "flink",
+      "Repository": "flink-jvm",
       "Version": "2.2.2",
       "Platform": "linux/amd64",
       "Source": "docker.io/apache/flink:2.2.2-java21@sha256:09630815a8401d4c54c2348958f77bf8ef0b5bf874ba94a9ac666e40ae579f43",
@@ -174,10 +248,10 @@
           "Unknown": 0,
           "With a published fix": 35
         },
-        "Scanned": "2026-12-30T04:39:41Z"
+        "Scanned": "2026-12-30T04:57:15Z"
       },
       "Basis": {
-        "ID": "sha256:729fb607c13f5b19296cf6468e5e2f1358064850753487affa0653719c543c29",
+        "ID": "sha256:8021f1f258fca2a2d9aeea1991d3c8a6092650ea89915ab5f6070544aff63843",
         "MB": "1660.0",
         "Counts": {
           "CVE findings": 6,
@@ -194,10 +268,16 @@
           "Unknown": 0,
           "With a published fix": 6
         },
-        "Scanned": "2026-12-30T04:39:51Z"
-      }
+        "Scanned": "2026-12-30T04:57:31Z"
+      },
+      "Built": "2026-12-30T04:54:22Z",
+      "Content": "sha256:01ed127e0d7d7f96d0a00c87c859313b99c6f06d1799e7285071277bd042ce94",
+      "Publication": null
     },
     {
+      "Key": "flink-2.2.1",
+      "Engine": "flink",
+      "Repository": "flink-jvm",
       "Version": "2.2.1",
       "Platform": "linux/amd64",
       "Source": "docker.io/apache/flink:2.2.1-java21@sha256:bd52372dd34948b05585c2be82b77827711e089a60f9d83fe49d9ffb4abfc60e",
@@ -221,10 +301,10 @@
           "Unknown": 0,
           "With a published fix": 63
         },
-        "Scanned": "2026-12-30T04:39:31Z"
+        "Scanned": "2026-12-30T04:57:14Z"
       },
       "Basis": {
-        "ID": "sha256:2afc69e9f6af3302186ddd9828019f3c2604c304ad9d63ae146bbce7add37ed6",
+        "ID": "sha256:a27a29f51765227f72bf365418134b51cfd559899f98277544bb263493ad3758",
         "MB": "1652.8",
         "Counts": {
           "CVE findings": 7,
@@ -241,10 +321,16 @@
           "Unknown": 0,
           "With a published fix": 7
         },
-        "Scanned": "2026-12-30T04:39:41Z"
-      }
+        "Scanned": "2026-12-30T04:57:14Z"
+      },
+      "Built": "2026-12-30T04:54:21Z",
+      "Content": "sha256:a7bbdfea09e2bf2de2184bfa954d753c1155d65fa248670100dd5e43e01316ab",
+      "Publication": null
     },
     {
+      "Key": "flink-2.2.0",
+      "Engine": "flink",
+      "Repository": "flink-jvm",
       "Version": "2.2.0",
       "Platform": "linux/amd64",
       "Source": "docker.io/apache/flink:2.2.0-java21@sha256:b66b4cda7fdeca73bc2a4f6f5ab196702e88a560c62633456ea1ae5f761a8cca",
@@ -268,10 +354,10 @@
           "Unknown": 0,
           "With a published fix": 268
         },
-        "Scanned": "2026-12-30T04:39:21Z"
+        "Scanned": "2026-12-30T04:57:13Z"
       },
       "Basis": {
-        "ID": "sha256:e9b063829f4d882e8ce86a5013ddcd7f64f8e5827a74be7731f1db0670a4ec95",
+        "ID": "sha256:bcc3529d103c9342394f115c8a87a315606b28a5b7d82cb77eafd91da7bec387",
         "MB": "1654.6",
         "Counts": {
           "CVE findings": 9,
@@ -288,10 +374,16 @@
           "Unknown": 0,
           "With a published fix": 8
         },
-        "Scanned": "2026-12-30T04:39:31Z"
-      }
+        "Scanned": "2026-12-30T04:57:13Z"
+      },
+      "Built": "2026-12-30T04:54:21Z",
+      "Content": "sha256:e776d8fbf6c32c6522c7480004df21a3dd7e7bdadf1bfad7f00b0d03886b9998",
+      "Publication": null
     },
     {
+      "Key": "flink-2.1.3",
+      "Engine": "flink",
+      "Repository": "flink-jvm",
       "Version": "2.1.3",
       "Platform": "linux/amd64",
       "Source": "docker.io/apache/flink:2.1.3-java21@sha256:389f4aee0c3f165c96fca130edcb9bece832b2ad1878e9266089ac2a433d808d",
@@ -315,10 +407,10 @@
           "Unknown": 0,
           "With a published fix": 87
         },
-        "Scanned": "2026-12-30T04:39:11Z"
+        "Scanned": "2026-12-30T04:56:54Z"
       },
       "Basis": {
-        "ID": "sha256:aa2f975056432285cbe16a76ac5fe02fa8597629fee2d731db44ec4f9eddd692",
+        "ID": "sha256:4a4c97ed1cc3d8ef1de835dd5ffcfaa8c49dfe535d9af5fba78e2635ab5b31f4",
         "MB": "1659.8",
         "Counts": {
           "CVE findings": 7,
@@ -335,10 +427,16 @@
           "Unknown": 0,
           "With a published fix": 7
         },
-        "Scanned": "2026-12-30T04:39:21Z"
-      }
+        "Scanned": "2026-12-30T04:57:12Z"
+      },
+      "Built": "2026-12-30T04:54:21Z",
+      "Content": "sha256:262283f823167fb6c76ec0845e775a4651034b1a5e2bbfb0a230d7b7e0094d60",
+      "Publication": null
     },
     {
+      "Key": "flink-2.1.2",
+      "Engine": "flink",
+      "Repository": "flink-jvm",
       "Version": "2.1.2",
       "Platform": "linux/amd64",
       "Source": "docker.io/apache/flink:2.1.2-java21@sha256:ee262cb8aedffe07e3affcc6d1bff0adb326e54270aaca6b6e3a584112a324c9",
@@ -362,10 +460,10 @@
           "Unknown": 0,
           "With a published fix": 249
         },
-        "Scanned": "2026-12-30T04:39:01Z"
+        "Scanned": "2026-12-30T04:56:53Z"
       },
       "Basis": {
-        "ID": "sha256:a2693ff56864ccc5585dcf271cb61c69b80908560843792c65d56a386a4d3a6c",
+        "ID": "sha256:23e4b67462b2f99be6ea2c0f4c80d0055ce5a5f41f574e7302ff51538e071b2a",
         "MB": "1646.9",
         "Counts": {
           "CVE findings": 7,
@@ -382,10 +480,16 @@
           "Unknown": 0,
           "With a published fix": 7
         },
-        "Scanned": "2026-12-30T04:39:10Z"
-      }
+        "Scanned": "2026-12-30T04:56:53Z"
+      },
+      "Built": "2026-12-30T04:54:20Z",
+      "Content": "sha256:6654403e3009f7bf6cba0226f4ba85a2e8a32253f0a88120c946694b151b6b76",
+      "Publication": null
     },
     {
+      "Key": "flink-2.1.1",
+      "Engine": "flink",
+      "Repository": "flink-jvm",
       "Version": "2.1.1",
       "Platform": "linux/amd64",
       "Source": "docker.io/apache/flink:2.1.1-java21@sha256:e58c0ab612594c1a2ba4af714f3137b64c407f87ee6439d970458ceef7afe9a4",
@@ -409,10 +513,10 @@
           "Unknown": 0,
           "With a published fix": 250
         },
-        "Scanned": "2026-12-30T04:38:50Z"
+        "Scanned": "2026-12-30T04:56:52Z"
       },
       "Basis": {
-        "ID": "sha256:04c75193bcfee5fb44fefebf018bcbaa372cb22db8cbe91f57b20a2a49f6aafa",
+        "ID": "sha256:e5d27bf5a983447cefdfa18e90f9fb4de96c6ddbb28eb08bcf74b274748bd3dc",
         "MB": "1649.9",
         "Counts": {
           "CVE findings": 9,
@@ -429,10 +533,16 @@
           "Unknown": 0,
           "With a published fix": 8
         },
-        "Scanned": "2026-12-30T04:39:00Z"
-      }
+        "Scanned": "2026-12-30T04:56:53Z"
+      },
+      "Built": "2026-12-30T04:54:20Z",
+      "Content": "sha256:89fbb1ca118d6d1d9ab95933e44709d4135b90dd7ed328c0925550152f46c0ee",
+      "Publication": null
     },
     {
+      "Key": "flink-2.1.0",
+      "Engine": "flink",
+      "Repository": "flink-jvm",
       "Version": "2.1.0",
       "Platform": "linux/amd64",
       "Source": "docker.io/apache/flink:2.1.0-java21@sha256:6c2f759903dc20f0b2e5382584d9150c60b3d67aa067c25bf6eb68b27bc586f5",
@@ -456,10 +566,10 @@
           "Unknown": 0,
           "With a published fix": 311
         },
-        "Scanned": "2026-12-30T04:38:40Z"
+        "Scanned": "2026-12-30T04:56:29Z"
       },
       "Basis": {
-        "ID": "sha256:c8d27dd768027ca8b89bf71c0595847244d17867fab540ef000a782f6a360228",
+        "ID": "sha256:989b78bafdc6893477533534db6e9361567f185386db9e38729b79cc5fe43e72",
         "MB": "1645.0",
         "Counts": {
           "CVE findings": 9,
@@ -476,10 +586,16 @@
           "Unknown": 0,
           "With a published fix": 8
         },
-        "Scanned": "2026-12-30T04:38:50Z"
-      }
+        "Scanned": "2026-12-30T04:56:52Z"
+      },
+      "Built": "2026-12-30T04:54:20Z",
+      "Content": "sha256:5f604f4e9496c551fa857318eb8705a1de6c4906496e35543b37a2ef5e46eb6f",
+      "Publication": null
     },
     {
+      "Key": "flink-2.0.2",
+      "Engine": "flink",
+      "Repository": "flink-jvm",
       "Version": "2.0.2",
       "Platform": "linux/amd64",
       "Source": "docker.io/apache/flink:2.0.2-java21@sha256:9d1eb0660243ccca2fadeb6b2d477107ebb26d6f688066e8d3cb7bebcf9339ff",
@@ -503,10 +619,10 @@
           "Unknown": 0,
           "With a published fix": 248
         },
-        "Scanned": "2026-12-30T04:38:30Z"
+        "Scanned": "2026-12-30T04:56:28Z"
       },
       "Basis": {
-        "ID": "sha256:15881b888b02778f9fe9ef9b96aa3e4a9e3917346784e37a85fc9bf9aaafbc93",
+        "ID": "sha256:1ba53c5365e39143f96cb5c04db85bed3681fd5670fd38605974ef0f707b4a7e",
         "MB": "1643.3",
         "Counts": {
           "CVE findings": 6,
@@ -523,10 +639,16 @@
           "Unknown": 0,
           "With a published fix": 6
         },
-        "Scanned": "2026-12-30T04:38:40Z"
-      }
+        "Scanned": "2026-12-30T04:56:28Z"
+      },
+      "Built": "2026-12-30T04:54:19Z",
+      "Content": "sha256:4e2438dbe958bf5f01a3aeedf607e7564d93c509862d48558780c617bf8d1f55",
+      "Publication": null
     },
     {
+      "Key": "flink-2.0.1",
+      "Engine": "flink",
+      "Repository": "flink-jvm",
       "Version": "2.0.1",
       "Platform": "linux/amd64",
       "Source": "docker.io/apache/flink:2.0.1-java21@sha256:9c98b81e63ace958eb7289c7e41ce8f47407352e52ca6713203c6554c56e9cb0",
@@ -550,10 +672,10 @@
           "Unknown": 0,
           "With a published fix": 260
         },
-        "Scanned": "2026-12-30T04:38:20Z"
+        "Scanned": "2026-12-30T04:56:27Z"
       },
       "Basis": {
-        "ID": "sha256:83e38343bb91f1b7ba20d9bc0d3b12eca2738dc353ff99fe5f7e453e70eac7be",
+        "ID": "sha256:30abe1427b144ce4e43baab4b11f38abb0aaa4c44a81be73cfcc1a7a83d0daab",
         "MB": "1642.6",
         "Counts": {
           "CVE findings": 8,
@@ -570,10 +692,16 @@
           "Unknown": 0,
           "With a published fix": 7
         },
-        "Scanned": "2026-12-30T04:38:29Z"
-      }
+        "Scanned": "2026-12-30T04:56:28Z"
+      },
+      "Built": "2026-12-30T04:54:19Z",
+      "Content": "sha256:72273028360642acc88d2fb449a16e1ebe2743818676a75544ecb7e5893ee710",
+      "Publication": null
     },
     {
+      "Key": "flink-2.0.0",
+      "Engine": "flink",
+      "Repository": "flink-jvm",
       "Version": "2.0.0",
       "Platform": "linux/amd64",
       "Source": "docker.io/apache/flink:2.0.0-java21@sha256:797d09501ecba3dfcbb74bf941cb6a7cc0a18b4f163c7f7e61264873d5caedfd",
@@ -597,10 +725,10 @@
           "Unknown": 0,
           "With a published fix": 310
         },
-        "Scanned": "2026-12-30T04:38:09Z"
+        "Scanned": "2026-12-30T04:56:11Z"
       },
       "Basis": {
-        "ID": "sha256:ba4f31f9cc73d2a5b39302e5e385d5f57ae55ba4fbaa513aa8746e907149a530",
+        "ID": "sha256:82af4de3a139a06e1171b92ead341b4201b1bd3d144118d28bade4a53641b3b0",
         "MB": "1646.2",
         "Counts": {
           "CVE findings": 8,
@@ -617,8 +745,11 @@
           "Unknown": 0,
           "With a published fix": 7
         },
-        "Scanned": "2026-12-30T04:38:19Z"
-      }
+        "Scanned": "2026-12-30T04:56:27Z"
+      },
+      "Built": "2026-12-30T04:54:19Z",
+      "Content": "sha256:8bec700300c7cc4a3dad12fda0e57ea6c68d0bbe95fae46b751061d4fd99476c",
+      "Publication": null
     }
   ]
 }

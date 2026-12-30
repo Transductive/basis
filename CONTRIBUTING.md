@@ -3,7 +3,7 @@
 Use [mise](https://mise.jdx.dev/) for repository tasks. Run `mise install`
 from the repository root after reviewing the configuration. Docker tests
 require a Linux builder with Buildx Bake. The Go runner uses the standard
-library. Zola, ShellCheck and Trivy are pinned on their respective tasks.
+library. Zola, ShellCheck, Trivy, Dive and OSV-Scanner are pinned on their respective tasks.
 
 ## Choose a check
 
@@ -13,14 +13,14 @@ library. Zola, ShellCheck and Trivy are pinned on their respective tasks.
 - `mise run verify` adds matching upstream scans and checks image IDs.
 - `mise run site` builds the [scan site](site/README.md) from the saved data.
 
-Use `FLINK_VERSION=2.4.0 mise run verify` for a faster iteration in Bash.
+Use `FLINK_VERSION=2.4.0 mise run verify` or `SPARK_VERSION=4.1.4 mise run verify` for a faster iteration in Bash.
 In PowerShell, set `$env:FLINK_VERSION = '2.4.0'` before the command. Remove
 the filter before verifying the complete matrix. Review `dist/verification.md`
 and individual logs under `dist/tests/`. Reports describe the selected run.
 
-## Add a Flink release
+## Add an engine release
 
-1. Confirm the upstream `apache/flink:<version>-java21` tag, digest and platforms.
+1. Confirm the upstream Flink Java 21 or Spark Scala 2.13 Java 21 Python 3 tag, digest and platforms.
    Add one version-to-digest entry in [Bake](docker-bake.hcl). Keep the version
    and OS-specific tags on the same image within the existing release lines.
 2. Check Apache’s Java compatibility guidance and confirm Scala, CLI and plugin

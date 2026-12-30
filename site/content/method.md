@@ -3,25 +3,36 @@ title = "Method"
 template = "page.html"
 +++
 
-Each row compares a Basis image with the exact Apache Flink Java 21 image used to build it. Basis copies the Flink installation and entrypoint into Wolfi and includes both Java 17 and 21.
+Start with the official upstream image for a release. Copy its distribution, startup scripts and licenses into Wolfi. Tighten file permissions, then test the build and compare both images with the same scanner. Repeat these checks regularly as packages and advisories change.
 
-## How we count
+## What changes
 
-The scanner refreshes Trivy’s vulnerability and Java databases once per run. Every image in that run uses the same database versions. A scan fails if either the OS or Java inventory is missing.
+We pin upstream and Wolfi images by digest. Wolfi supplies Bash and native packages. For Flink and Spark we preserve Apache’s JARs and install Java 17 and 21. Spark also includes Python 3. Each engine runs as UID and GID 9999. Root owns the launchers and libraries. The build removes setuid and setgid bits from regular files under `/usr`.
 
-- Each CVE counts once per image, at its highest reported severity. Unfixed findings are included.
-- A fix is counted if at least one affected package has a published fix.
-- OS and Java counts may overlap. Other advisory identifiers are excluded from the CVE count.
-- Zero means Trivy found no matching CVEs in the packages it identified. Shaded or bundled dependencies can be missed.
+Changing the operating system can change the reported OS findings. Vulnerabilities in libraries shipped by upstream can remain in both images.
 
-Package inventories and vendor advisories differ between distributions. The results describe the scanned images on the recorded date and may change as databases and packages change.
+## When to rebuild
+
+Run `mise run build` frequently. Basis hashes the resolved build target, Dockerfile, ignore rules and launcher. It checks both tags and compares the platform, ordered filesystem layer hashes and runtime configuration with the last successful build. A new provenance timestamp alone leaves that fingerprint unchanged.
+
+An unchanged local build is reused for up to 24 hours. The next run refreshes Wolfi packages without cached layers. Use `mise run rebuild` to force a refresh earlier. Upstream digest changes require updating the build definition.
 
 ## What we test
 
-On Java 17 and 21, the smoke suite exercises permissions, the CLI, Scala, SQL and a local WordCount job. The cluster suite starts a JobManager and a TaskManager on a private network, checks both JVMs and runs WordCount. Every test drops Linux capabilities and disables privilege escalation.
+The Flink and Spark images run smoke and cluster tests on Java 17 and 21 with Linux capabilities dropped and privilege escalation disabled. Smoke tests cover permissions, command-line tools and local jobs. On a private network, Flink runs WordCount with a JobManager and TaskManager. Spark runs a Python job with a standalone master and worker.
 
-## Size and evidence
+## How we count
 
-Size is Docker’s local image size in decimal MB. Shared layers affect actual disk usage. Registry transfers depend on compression and cached layers.
+Trivy refreshes its vulnerability and Java databases once per run. Every pair uses the same database versions. We require both OS and Java inventories.
 
-The [scan snapshot](/scan.json) includes image IDs, source digests, timestamps and database versions. To reproduce the comparison from the repository, run `mise run verify` with no release filter. Inspect `dist/verification.md` and `dist/scan/` for the test logs and full Trivy results.
+- Each CVE counts once per image at its highest reported severity, including unfixed findings.
+- A CVE has a published fix when at least one affected package has a fix. OS and Java counts may overlap.
+- Zero means no matching CVEs were detected in identified packages. Shaded or bundled dependencies can be missed.
+
+Each release report compares the IDs found only upstream, in both images and only in Basis. [OSV-Scanner](https://google.github.io/osv-scanner/usage/offline-mode/) uses downloaded databases locally. We count distinct advisory IDs separately because multiple advisories can refer to one CVE. OSV results are reused for up to 24 hours per image ID. Differences in inventories and advisory coverage can also change the counts.
+
+## Size and publication
+
+Docker size is local image size in decimal MB. Shared layers affect disk usage and registry transfers depend on compression. [Dive](https://github.com/wagoodman/dive) lists the layers and estimates wasted space. We verify their ordered hashes against Docker.
+
+Run `mise run site:refresh` without filters to build, test and scan all images before generating this site. The [snapshot](/scan.json) ties the results to the tested image IDs. Last built comes from the image creation time. A publication time appears only when a registry publication record matches the runtime fingerprint. Each scan has its own timestamp.

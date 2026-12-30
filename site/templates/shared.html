@@ -1,0 +1,29 @@
+{% component command(r) %}
+<div class="command">
+  <code>FROM {{ r.Tag }}</code>
+  <button hidden title="Copy Dockerfile line" data-copy="FROM {{ r.Tag }}" aria-label="Copy FROM {{ r.Tag }}"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M13 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h1"/></svg></button>
+  <span role="status"></span>
+</div>
+{% endcomponent command %}
+
+{% component dates(r) %}
+<dl class="dates">
+  <dt>Last built</dt><dd><time datetime="{{ r.Built }}">{{ r.Built | date(format="%b %d, %Y · %H:%M UTC") }}</time></dd>
+  <dt>Published</dt><dd>{% if r.Publication %}<time datetime="{{ r.Publication.Published }}">{{ r.Publication.Published | date(format="%b %d, %Y · %H:%M UTC") }}</time>{% else %}No publication recorded{% endif %}</dd>
+  <dt>Trivy scan</dt><dd><time datetime="{{ r.Basis.Scanned }}">{{ r.Basis.Scanned | date(format="%b %d, %Y · %H:%M UTC") }}</time></dd>
+</dl>
+{% endcomponent dates %}
+
+{% component counts(r) %}
+<table>
+  <caption class="sr">{{ r.Engine | capitalize }} {{ r.Version }} CVEs</caption>
+  <thead><tr><th scope="col">CVEs</th><th scope="col">Upstream</th><th scope="col">Basis</th></tr></thead>
+  <tbody>
+  {% for key in ["Critical","High","Medium","Low","Unknown","Distinct CVEs","With a published fix","OS CVEs","Java CVEs"] %}
+  {% if key in r.Apache.Counts and key in r.Basis.Counts %}
+  <tr><th scope="row">{{ key }}</th><td>{{ r.Apache.Counts[key] }}</td><td>{{ r.Basis.Counts[key] }}</td></tr>
+  {% endif %}
+  {% endfor %}
+  </tbody>
+</table>
+{% endcomponent counts %}

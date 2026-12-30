@@ -10,7 +10,7 @@
 </head>
 <body>
   <nav class="site-header" aria-label="Main">
-    <a href="/" {% if not page %}aria-current="page"{% endif %}>Images</a>
+    <a href="/" {% if not page or page.template == 'family.html' or page.template == 'report.html' %}aria-current="page"{% endif %}>Images</a>
     <a href="/usage/" {% if page and page.slug == 'usage' %}aria-current="page"{% endif %}>Usage</a>
     <a href="/method/" {% if page and page.slug == 'method' %}aria-current="page"{% endif %}>Method</a>
     <a class="wordmark" href="/" aria-label="Basis home">basis<span>.</span></a>

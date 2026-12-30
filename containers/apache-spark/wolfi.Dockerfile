@@ -1,0 +1,36 @@
+# check=skip=InvalidDefaultArgInFrom
+
+ARG SPARK_IMAGE
+FROM ${SPARK_IMAGE} AS spark
+
+FROM cgr.dev/chainguard/wolfi-base@sha256:046a67617955321254c25dcffa15f1e0d237249e244286edebf0e3a4ea526a22
+RUN set -eu; \
+    apk upgrade --no-cache; \
+    apk add --no-cache bash coreutils findutils procps python-3.12 tini snappy \
+        openjdk-17-default-jvm-headless openjdk-21-jre-headless; \
+    addgroup -S -g 9999 spark; \
+    adduser -S -D -H -u 9999 -G spark -h /home/spark spark; \
+    install -d -m 0700 -o spark -g spark /home/spark; \
+    find /usr -type f -perm /6000 -exec chmod ug-s {} +; \
+    test -x /usr/bin/tini; test -x /usr/bin/python3
+
+ENV SPARK_HOME=/opt/spark JAVA_HOME=/usr/lib/jvm/default-jvm HOME=/home/spark \
+    JAVA_VERSION=17 PYSPARK_PYTHON=/usr/bin/python3 PYTHONDONTWRITEBYTECODE=1
+ENV PATH="${SPARK_HOME}/bin:${PATH}" \
+    PYTHONPATH="${SPARK_HOME}/python:${SPARK_HOME}/python/lib/py4j.zip"
+
+COPY --from=spark --chown=0:0 --chmod=u=rwX,go=rX /opt/spark/ /opt/spark/
+COPY --from=spark --chown=0:0 --chmod=0755 /opt/entrypoint.sh /opt/decom.sh /opt/
+COPY --chown=0:0 --chmod=0755 containers/basis-java.sh /usr/local/bin/basis-java
+ARG SPARK_VERSION
+RUN set -eu; cd "$SPARK_HOME"; \
+    test -f "jars/spark-core_2.13-$SPARK_VERSION.jar"; \
+    set -- python/lib/py4j-*-src.zip; test -f "$1"; ln -s "/opt/spark/$1" python/lib/py4j.zip; \
+    install -d -m 0755 -o spark -g spark work-dir logs work
+LABEL org.opencontainers.image.title="Basis Spark JVM Python 3" \
+      org.opencontainers.image.version="${SPARK_VERSION}" \
+      org.opencontainers.image.vendor="Transductive"
+WORKDIR /opt/spark/work-dir
+USER 9999:9999
+ENTRYPOINT ["/usr/local/bin/basis-java", "/opt/entrypoint.sh"]
+CMD ["spark-submit", "--version"]

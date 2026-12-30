@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestPublicImage(t *testing.T) {
@@ -39,9 +40,15 @@ func TestPublicImage(t *testing.T) {
 }
 
 func TestSnapshotRejectsPartialMatrix(t *testing.T) {
-	t.Setenv("FLINK_VERSION", "2.4.0")
-	if err := snapshot(nil); err == nil || !strings.Contains(err.Error(), "FLINK_VERSION") {
-		t.Fatalf("expected release filter rejection, got %v", err)
+	for _, name := range []string{"FLINK_VERSION", "SPARK_VERSION", "FLINK_RELEASES", "SPARK_RELEASES"} {
+		t.Setenv(name, "")
+	}
+	for _, name := range []string{"FLINK_VERSION", "SPARK_VERSION", "FLINK_RELEASES", "SPARK_RELEASES"} {
+		t.Setenv(name, "4.1.4")
+		if err := snapshot(nil); err == nil || !strings.Contains(err.Error(), name) {
+			t.Fatalf("expected %s rejection, got %v", name, err)
+		}
+		t.Setenv(name, "")
 	}
 }
 
@@ -52,8 +59,7 @@ func TestBakePlanAndExport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []release{{"flink-2-4-0", "2.4.0", "upstream", "basis/flink-jvm:2.4.0", "basis/flink-jvm:2.4.0-wolfi"}}
-	if !slices.Equal(rs, want) {
+	if len(rs) != 1 || rs[0].image != "basis/flink-jvm:2.4.0" || rs[0].alias != "basis/flink-jvm:2.4.0-wolfi" || rs[0].upstream != "upstream" {
 		t.Fatalf("unexpected releases %v", rs)
 	}
 	if !slices.Contains(exportArgs(rs), "flink-2-4-0.output=type=oci,dest=dist/flink-jvm-2.4.0-wolfi.tar") {
@@ -161,5 +167,76 @@ func TestVerification(t *testing.T) {
 	}
 	if _, err := readResults(path); err == nil {
 		t.Error("accepted duplicate test result")
+	}
+}
+
+func TestNewestFirst(t *testing.T) {
+	rs := []scanPair{{Engine: "spark", Version: "4.1.9"}, {Engine: "spark", Version: "4.1.10"}, {Engine: "spark", Version: "4.0.11"}}
+	slices.SortFunc(rs, newestFirst)
+	if rs[0].Version != "4.1.10" {
+		t.Fatal("wrong latest release", rs[0])
+	}
+}
+
+func TestSparkPlan(t *testing.T) {
+	const plan = `{"target":{"spark-4-1-4":{"dockerfile":"containers/apache-spark/wolfi.Dockerfile","args":{"SPARK_VERSION":"4.1.4","SPARK_IMAGE":"apache/spark@sha256:1234"},"tags":["basis/spark-jvm-python3:4.1.4","basis/spark-jvm-python3:4.1.4-wolfi"]}}}`
+	rs, err := parsePlan(plan)
+	if err != nil || len(rs) != 1 || rs[0].key() != "spark-4.1.4" || rs[0].repository != "spark-jvm-python3" {
+		t.Fatalf("unexpected Spark plan %v, %v", rs, err)
+	}
+	if !slices.Contains(exportArgs(rs), "spark-4-1-4.output=type=oci,dest=dist/spark-jvm-python3-4.1.4-wolfi.tar") {
+		t.Fatal(exportArgs(rs))
+	}
+}
+
+func TestFingerprint(t *testing.T) {
+	img := image{OS: "linux", Architecture: "amd64", Config: json.RawMessage(`{"User":"9999"}`)}
+	img.RootFS.Layers = []string{"first", "second"}
+	original := img.fingerprint()
+	img.ID, img.Created = "different", time.Now()
+	if original != img.fingerprint() {
+		t.Error("creation metadata changed fingerprint")
+	}
+	slices.Reverse(img.RootFS.Layers)
+	if original == img.fingerprint() {
+		t.Error("ignored layer order")
+	}
+	slices.Reverse(img.RootFS.Layers)
+	img.Config = json.RawMessage(`{"User":"0"}`)
+	if original == img.fingerprint() {
+		t.Error("ignored user change")
+	}
+}
+
+func TestPublication(t *testing.T) {
+	p := publication{Content: digest([]byte("runtime")), Digest: digest([]byte("manifest")), Published: time.Unix(1700000000, 0)}
+	if got, err := receipt(p, p.Content); err != nil || got == nil || got.Digest != p.Digest {
+		t.Fatal(got, err)
+	}
+	if got, err := receipt(p, "new runtime"); err != nil || got != nil {
+		t.Fatal("accepted stale publication")
+	}
+	bad := p
+	bad.Digest = "latest"
+	if _, err := receipt(bad, p.Content); err == nil {
+		t.Fatal("accepted tag as digest")
+	}
+	p.Published = time.Now().Add(time.Hour)
+	if _, err := receipt(p, p.Content); err == nil {
+		t.Fatal("accepted future publication")
+	}
+}
+
+func TestAdvisoryDiff(t *testing.T) {
+	ids, err := advisoryIDs([]byte(`{"results":[{"packages":[{"vulnerabilities":[{"id":"z"},{"id":"a"}]},{"vulnerabilities":[{"id":"z"}]}]}]}`))
+	if err != nil || !slices.Equal(ids, []string{"a", "z"}) {
+		t.Fatal(ids, err)
+	}
+	if _, err := advisoryIDs([]byte("{}")); err == nil {
+		t.Fatal("accepted incomplete OSV data")
+	}
+	d := difference(ids, []string{"z", "b", "b"})
+	if !slices.Equal(d.UpstreamOnly, []string{"a"}) || !slices.Equal(d.Both, []string{"z"}) || !slices.Equal(d.BasisOnly, []string{"b"}) {
+		t.Fatal(d)
 	}
 }

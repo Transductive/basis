@@ -51,7 +51,7 @@ before migrating existing jobs.
 ## Run and troubleshoot
 
 Java 17 is the default. Choose Java 21 with `-e JAVA_VERSION=21` on every
-container in the cluster. The [launcher](basis-java.sh) sets `JAVA_HOME`
+container in the cluster. The [launcher](../basis-java.sh) sets `JAVA_HOME`
 and `PATH` and prints a version-specific warning for Java 21. It exits with
 64 for unsupported selectors or 65 for ambiguous or missing distribution
 JARs when resolving the warning.
