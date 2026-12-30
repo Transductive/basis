@@ -63,16 +63,26 @@ Fonts and SIL Open Font License notices live under `static/fonts/`.
 
 ## GitHub Pages
 
-The production address is `https://basis.transductive.io`. The manual
-[Pages workflow](../.github/workflows/pages.yml) builds the saved reports
-on `main` with the socket-free `dev` service. It takes the current site URL
-from GitHub Pages so a project path works before the custom domain is set.
-Only the deploy job can publish. No scanner databases, Docker credentials
-or Cloudflare secrets are needed in this workflow.
+[Release Basis](../.github/workflows/pages.yml) runs on pushes to protected
+`main`, daily at 04:37 UTC and on manual dispatch from `main`. Each job uses
+one release selected by Bake. It checks both JREs, scans both images and
+stages a GHCR candidate after verifying the image IDs. Only compact public
+data and registry digests are retained as compressed one-day artifacts.
+Each pair carries its own scanner database timestamps.
 
-1. In the repository's **Settings → Pages**, select **GitHub Actions** as the
-   source. Run **Publish Basis site** on `main` after the verified snapshot
-   is committed. Check the deployment URL from the run.
+The publication job assembles all expected reports, builds a preview and
+checks the current main commit before promoting the staged digests. It
+verifies the version and Wolfi tags, adds the resulting registry receipts
+and renders the final site. If promotion is interrupted, some tags may have
+moved. The prior site stays live until a complete run passes. Rerun failed
+jobs before artifacts expire or dispatch a fresh run. Only the final deploy
+job has Pages write access. The generated reports stay out of Git.
+
+The intended custom domain is `https://basis.transductive.io`. The build
+uses the current URL from GitHub Pages to support the project path as well.
+
+1. In **Settings → Pages**, select **GitHub Actions** as the source.
+   Check the deployment URL from the release run.
 2. [Verify the domain](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages)
    in the owning GitHub organization with GitHub's TXT challenge if needed.
    Save `basis.transductive.io` under the repository's **Pages → Custom domain**

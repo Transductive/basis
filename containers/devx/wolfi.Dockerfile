@@ -13,6 +13,7 @@ WORKDIR /workspace
 USER basis
 COPY --chown=basis:basis mise.toml .
 RUN mise install --include-task-tools
+LABEL org.opencontainers.image.source="https://github.com/Transductive/basis"
 ENTRYPOINT ["mise", "run"]
 CMD ["default"]
 

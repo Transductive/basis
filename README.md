@@ -12,6 +12,24 @@ as an unprivileged user, then compare both images with the same scanner.
 
 [Scan site](site/README.md) · [Contributing](CONTRIBUTING.md)
 
+## Releases
+
+[GitHub Actions](https://github.com/Transductive/basis/actions/workflows/pages.yml)
+checks each release on its own Linux runner. The [scan site](https://transductive.github.io/basis/)
+updates after all images pass their tests and scans and the tag digests are verified.
+A successful scan can have findings. Review the package breakdown before use.
+
+| GHCR repository | Tags |
+| --- | --- |
+| `ghcr.io/transductive/basis/flink-jvm` | Version and version with `-wolfi` |
+| `ghcr.io/transductive/basis/spark-jvm-python3` | Version and version with `-wolfi` |
+| `ghcr.io/transductive/basis/dev` | `latest` |
+| `ghcr.io/transductive/basis/ops` | `latest` |
+
+Use release tags or immutable digests for downstream builds. Tags beginning
+with `candidate-` are temporary staging references. The examples below use
+the shorter local tags created by Bake.
+
 ## Image tags
 
 Wolfi is the default. The plain version and its explicit Wolfi alias resolve

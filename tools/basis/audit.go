@@ -52,7 +52,11 @@ func auditImage(img image) error {
 func audit(rs []release) error {
 	var wg sync.WaitGroup
 	defer wg.Wait()
-	jobs := make(chan struct{}, 4)
+	limit := 4
+	if os.Getenv("GITHUB_ACTIONS") == "true" {
+		limit = 1
+	}
+	jobs := make(chan struct{}, limit)
 	failures := make(chan error, len(rs)*2)
 	for _, r := range rs {
 		local, err := r.localImage()
@@ -63,7 +67,11 @@ func audit(rs []release) error {
 		if err != nil {
 			return err
 		}
-		for ref, img := range map[string]image{r.upstream: base, r.image: local} {
+		for _, item := range []struct {
+			ref string
+			img image
+		}{{r.upstream, base}, {r.image, local}} {
+			ref, img := item.ref, item.img
 			jobs <- struct{}{}
 			wg.Go(func() {
 				defer func() { <-jobs }()
