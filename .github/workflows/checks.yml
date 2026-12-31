@@ -31,15 +31,14 @@ jobs:
         with:
           version: 2026.11.5
           cache: false
-      - run: mise run tool:test
-        if: steps.scope.outputs.mode == 'full'
       - run: mise run check
         if: steps.scope.outputs.mode == 'full'
       - run: mise run site
         if: steps.scope.outputs.mode != 'docs'
       - run: docker compose config --quiet
         if: steps.scope.outputs.mode == 'full'
-      - name: Check the Wolfi package probe
+      # fingerprint depends on tool:build, which runs tool:test first.
+      - name: Vet and test the Go runner, then check the Wolfi package probe
         if: steps.scope.outputs.mode == 'full'
         run: mise run fingerprint
 

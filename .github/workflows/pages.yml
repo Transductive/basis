@@ -186,7 +186,8 @@ jobs:
           BUILD_INPUTS: ${{ needs.plan.outputs.inputs }}
         run: |
           test -n "$PAGES_URL"
-          mise run ci:published
+          # ci:assemble already tested and built dist/basis in this job.
+          mise run --skip-deps ci:published
           test -s site/public/index.html
           test -s site/public/scan.json
           test -s site/public/sitemap.xml
