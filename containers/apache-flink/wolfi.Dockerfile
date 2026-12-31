@@ -4,7 +4,7 @@
 ARG FLINK_IMAGE
 FROM ${FLINK_IMAGE} AS flink
 
-FROM cgr.dev/chainguard/wolfi-base@sha256:046a67617955321254c25dcffa15f1e0d237249e244286edebf0e3a4ea526a22
+FROM cgr.dev/chainguard/wolfi-base@sha256:dc17cfca41dcfd5aad6efab3e3c74708112ceef2f53f08fb09c9e5db8cb55127
 # Apache's entrypoint expects jemalloc under the Debian multiarch path.
 RUN --mount=type=bind,source=containers/apache-flink/wolfi.packages,target=/tmp/wolfi.packages \
     set -eu; \
