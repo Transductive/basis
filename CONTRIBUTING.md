@@ -6,7 +6,17 @@ from the repository root after reviewing the configuration. Docker tests
 require a Linux builder with Buildx Bake. The Go runner uses the standard
 library. Zola, ShellCheck, Trivy, Dive and OSV-Scanner are pinned on their respective tasks.
 
-Open a pull request into `main`. The required `Basis checks`, `Exercise flink` and `Exercise spark` jobs run with read-only permissions. They check the repository and verify one release per engine on Linux. Resolve review conversations before squash merging. Only protected main publishes images and Pages.
+## Pull requests
+
+Open a pull request into `main` from a topic branch. Direct pushes to `main`
+are blocked. Describe the affected images and the checks you ran.
+
+The required `Basis checks`, `Exercise flink` and `Exercise spark` jobs run with
+read-only permissions. They check the repository and verify one release per
+engine on Linux. Resolve review conversations, pass CI and obtain approval
+from [@MarquisC](https://github.com/MarquisC) before squash merging. Only
+@MarquisC can override review or CI requirements through a pull request.
+Every merge to `main` starts the full image and Pages release workflow.
 
 ## Choose a check
 
@@ -35,5 +45,5 @@ and individual logs under `dist/tests/`. Reports describe the selected run.
    Export OCI archives with `mise run export` when needed.
 
 Keep generated binaries, raw scans, archives and test logs under `dist/`.
-Do not commit registry credentials or private build inputs. For a suspected
-security issue, share reproduction details privately with the maintainers.
+Do not commit registry credentials or private build inputs.
+[Report suspected vulnerabilities privately](SECURITY.md).
