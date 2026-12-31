@@ -16,7 +16,10 @@ read-only permissions. They check the repository and verify one release per
 engine on Linux. Resolve review conversations, pass CI and obtain approval
 from [@MarquisC](https://github.com/MarquisC) before squash merging. Only
 @MarquisC can override review or CI requirements through a pull request.
-Every merge to `main` starts the full image and Pages release workflow.
+Documentation-only PRs keep these checks but skip Go and image builds.
+Website edits run Zola against the checked-in snapshot. Changes to scan data
+or publication inputs still require full checks. Docs and CI routing changes
+ship with the next image publication without triggering a release themselves.
 
 ## Choose a check
 

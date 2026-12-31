@@ -71,7 +71,8 @@ records the commit, package fingerprint, check time, decision, reason and
 latest image build time. A matching scheduled check skips all builds,
 uploads and deployment. Missing data or a failed probe triggers a full run.
 The refresh day starts at 04:00 UTC so the first check after that refreshes
-the scans. Pushes to protected `main` and manual runs on `main` always rebuild.
+the scans. Changes to image inputs and manual runs on `main` rebuild.
+Website-only changes are checked with Zola and ship with the next publication.
 
 Each matrix job uses one release selected by Bake. It checks both JREs, scans both images and
 stages a GHCR candidate after verifying the image IDs. Only compact public
