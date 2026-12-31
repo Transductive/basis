@@ -1,18 +1,15 @@
-@font-face {font-family: DM Sans; src:url(fonts/dm-sans.woff2) format("woff2"); font-weight:100 1000; font-display:swap}
-@font-face {font-family: IBM Plex Mono; src:url(fonts/plex-mono-400.woff2) format("woff2"); font-display:swap}
-@font-face {font-family: IBM Plex Mono; src:url(fonts/plex-mono-600.woff2) format("woff2"); font-weight:600; font-display:swap}
+@import url("transductive.css");
+
 :root {
-  color-scheme:light dark;
-  --bg:light-dark(#faf9f6,#202220);
-  --surface:light-dark(#fefdfb,#292c29);
-  --text:light-dark(#242624,#eeefe8);
-  --muted:light-dark(#626661,#b0b5ac);
-  --line:light-dark(#ddded7,#3e453e);
-  --accent:light-dark(#496643,#9ec395);
+  --bg:var(--paper);
+  --surface:var(--panel);
+  --text:var(--ink);
+  --muted:var(--quiet);
+  --line:var(--rule);
   --bar:light-dark(#73946b,#9ec395);
   --apache:light-dark(#ad9c87,#b8a890);
-  --mono:"IBM Plex Mono",ui-monospace,monospace;
-  background:var(--bg); color:var(--text); font-family:"DM Sans",system-ui,sans-serif;
+  --mono:var(--font-mono);
+  background:var(--bg); color:var(--text); font-family:var(--font-sans);
 }
 * {box-sizing:border-box}
 body {margin:0}
