@@ -13,7 +13,7 @@ Changing the operating system can change the reported OS findings. Vulnerabiliti
 
 ## When to rebuild
 
-GitHub Actions checks Wolfi package versions every 15 minutes. A change triggers the full build, test and scan matrix. We also rebuild daily for fresh advisory data and on every merge to `main`.
+GitHub Actions checks Wolfi package versions every 15 minutes. A change triggers the full build, test and scan matrix. We also rebuild daily for fresh advisory data and when image inputs change on `main`. Documentation changes ship with the next publication.
 
 Run `docker compose run --rm ops refresh` to compare your checkout and Wolfi package plans with the last deployment. This prints the decision and its reason without starting a build.
 

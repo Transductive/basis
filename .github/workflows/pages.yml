@@ -21,25 +21,38 @@ jobs:
       contents: read
     outputs:
       matrix: ${{ steps.bake.outputs.matrix }}
-      build: ${{ fromJSON(steps.refresh.outputs.inputs).rebuild }}
+      build: ${{ steps.refresh.outputs.build }}
       inputs: ${{ steps.refresh.outputs.inputs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - id: scope
+        name: Classify changes
+        env:
+          BASIS_RELEASE_PLAN: 'true'
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bash "$GITHUB_WORKSPACE/.github/ci-scope.sh"
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        if: steps.scope.outputs.mode == 'full'
         with:
           version: 2026.11.5
           cache: false
       - id: refresh
+        if: steps.scope.outputs.mode == 'full'
         name: Compare Wolfi packages against the last deployed build
         env:
+          INPUT_REVISION: ${{ steps.scope.outputs.revision }}
           BASIS_SITE_URL: ${{ vars.BASIS_SITE_URL }}
         run: |
-          mise run refresh
+          # Compare image inputs across docs pushes. Release provenance still uses the real SHA.
+          GITHUB_SHA="$INPUT_REVISION" mise run refresh
+          echo "build=$(jq -r .rebuild dist/refresh.json)" >> "$GITHUB_OUTPUT"
           echo "inputs=$(cat dist/refresh.json)" >> "$GITHUB_OUTPUT"
           jq -r '"Rebuild = \(.rebuild) (\(.reason))"' dist/refresh.json >> "$GITHUB_STEP_SUMMARY"
       - id: bake
+        if: steps.refresh.outputs.build == 'true'
         name: Resolve release matrix from Bake
         run: |
           matrix=$(docker buildx bake --print | jq -ec '
