@@ -16,8 +16,9 @@ as an unprivileged user, then compare both images with the same scanner.
 
 [GitHub Actions](https://github.com/Transductive/basis/actions/workflows/pages.yml)
 checks for Wolfi package updates every 15 minutes. Changes trigger
-the full release matrix, with a daily refresh for new advisories. Pushes to
-`main` and manual runs always rebuild. The [scan site](https://transductive.github.io/basis/)
+the full release matrix, with a daily refresh for new advisories. Changes to
+image inputs on `main` and manual runs rebuild. Documentation ships with
+the next publication. The [scan site](https://transductive.github.io/basis/)
 updates after all images pass their tests and scans and the tag digests are verified.
 A successful scan can have findings. Review the package breakdown before use.
 
