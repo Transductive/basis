@@ -3,7 +3,7 @@
 ARG SPARK_IMAGE
 FROM ${SPARK_IMAGE} AS spark
 
-FROM cgr.dev/chainguard/wolfi-base@sha256:046a67617955321254c25dcffa15f1e0d237249e244286edebf0e3a4ea526a22
+FROM cgr.dev/chainguard/wolfi-base@sha256:dc17cfca41dcfd5aad6efab3e3c74708112ceef2f53f08fb09c9e5db8cb55127
 RUN --mount=type=bind,source=containers/apache-spark/wolfi.packages,target=/tmp/wolfi.packages \
     set -eu; \
     apk upgrade --no-cache; \
