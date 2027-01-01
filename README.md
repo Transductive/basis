@@ -1,9 +1,14 @@
 # Basis
 
-Basis builds container images for Apache Flink and Apache Spark on Wolfi.
-Each image keeps the JARs, startup scripts and licenses from a pinned Apache
-release. This lets operators update the operating system packages without
-changing the engine version their jobs depend on.
+Basis explores how container vulnerability remediation can keep pace with
+AI-assisted vulnerability discovery. We investigate approaches to near
+real-time patching that preserve application compatibility and operational
+stability.
+
+We use Apache Flink and Apache Spark as test cases. Basis keeps the Apache
+distribution fixed while rebuilding container images with updated Wolfi
+packages. We run cluster tests and scan each image alongside its upstream
+counterpart using the same vulnerability database.
 
 ## Images
 
@@ -36,4 +41,4 @@ and other bundled components retain their respective licenses. The site
 ships [DM Sans](site/static/fonts/dm-sans-OFL.txt) and
 [IBM Plex Mono](site/static/fonts/plex-mono-OFL.txt) under the SIL Open Font License.
 
-[Report a vulnerability](SECURITY.md)
+[Transductive OSS](https://transductive.github.io/) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
