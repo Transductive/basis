@@ -1,4 +1,4 @@
-# Task reference
+# Task Reference
 
 Start with [the contributor setup](../CONTRIBUTING.md). The commands below
 run from the repository root. Select one release with `FLINK_VERSION` or

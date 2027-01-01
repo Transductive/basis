@@ -1,4 +1,4 @@
-# Deploying Basis images
+# Deploying Basis Images
 
 Use the image for the engine and release your application targets. The
 plain version tag and its `-wolfi` alias identify the same build at publication.
@@ -15,7 +15,7 @@ Use release tags or immutable digests for downstream builds. Tags beginning
 with `candidate-` are temporary staging references. The shorter names in the version table
 are local tags created by Bake. Use the GHCR prefix to pull a published image.
 
-## Image tags
+## Image Tags
 
 Bake pins the upstream distribution for each release.
 
@@ -32,7 +32,7 @@ FROM ghcr.io/transductive/basis/spark-jvm-python3:4.1.4
 FROM ghcr.io/transductive/basis/flink-jvm:2.4.0
 ```
 
-## Choose a Java runtime
+## Choose a Java Runtime
 
 Java 17 is the default. Set `JAVA_VERSION=21` at container startup to opt
 into Java 21. The [Bash launcher](../containers/basis-java.sh)
@@ -53,13 +53,13 @@ to change the runtime. For commands in a running container, use
 `docker exec <container> basis-java flink --version` because Docker exec skips
 the entrypoint. Leave Flink's `env.java.home` unset to use the selected JRE.
 
-## Inspect a running container
+## Inspect a Running Container
 
 For a container named `jm`, run `docker exec -it jm basis-java bash` to open
 a shell with the selected JRE. Use `printenv JAVA_HOME FLINK_HOME`, `ps` or `flink --version`
 to inspect the runtime. Bash and the Flink CLI run as the unprivileged Flink user.
 
-## Build an application image
+## Build an Application Image
 
 Place the Dockerfile next to the application JAR and build with
 `docker build -t local/my-job .`. Use the same image on the JobManager
@@ -71,7 +71,7 @@ FROM ghcr.io/transductive/basis/flink-jvm:2.4.0
 COPY --chmod=0644 job.jar /opt/flink/usrlib/job.jar
 ```
 
-## Runtime permissions
+## Runtime Permissions
 
 - Both engines run as UID and GID 9999. Root owns the entrypoint, launchers and JARs.
   The build removes setuid and setgid bits from regular files under `/usr`.

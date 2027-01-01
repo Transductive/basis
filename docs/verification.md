@@ -1,10 +1,10 @@
-# Tests and scan reports
+# Tests and Scan Reports
 
 Each comparison pairs a Basis image with the Apache image that supplied its
 engine. Open a release on the [scan site](https://transductive.github.io/basis/)
 to see the inputs, package versions and findings for that build.
 
-## What runs before publication
+## What Runs before Publication
 
 [GitHub Actions](https://github.com/Transductive/basis/actions/workflows/pages.yml)
 checks for Wolfi package updates every 15 minutes. Changes trigger
@@ -21,7 +21,7 @@ no ports and removes its containers and network when it finishes.
 Each suite writes logs and a results CSV under `dist/tests/smoke/` or
 `dist/tests/cluster/`. The cluster test checks the JVM running both services.
 
-## Compare images
+## Compare Images
 
 `mise run scan` builds the local images and reads their upstream digests
 from Bake. Mise provides Trivy for this task. The [scanner](../tools/basis/scan.go)
@@ -39,7 +39,7 @@ Trivy relies on vendor advisories and the packages it can identify. Bundled
 or shaded Java dependencies may be missing from the inventory. A zero count
 means no matches in this scan.
 
-## Rebuild policy
+## Rebuild Policy
 
 The scheduled check covers all images, regardless of local release filters.
 Each Dockerfile mounts its adjacent `wolfi.packages` during the build.
