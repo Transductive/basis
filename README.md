@@ -1,8 +1,9 @@
 # Basis
 
-Basis packages Apache Flink and Apache Spark for Linux containers. A build
-copies the distribution, JARs, startup scripts and licenses from a pinned
-Apache image into a Wolfi filesystem. Both engines run as UID 9999.
+Basis builds container images for Apache Flink and Apache Spark on Wolfi.
+Each image keeps the JARs, startup scripts and licenses from a pinned Apache
+release. This lets operators update the operating system packages without
+changing the engine version their jobs depend on.
 
 ## Images
 
