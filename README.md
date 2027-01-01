@@ -1,14 +1,20 @@
 # Basis
 
 Basis explores how container vulnerability remediation can keep pace with
-AI-assisted vulnerability discovery. We investigate approaches to near
-real-time patching that preserve application compatibility and operational
-stability.
+AI-assisted vulnerability discovery. Our goal is just-in-time patching
+for applications that need to stay on a particular release.
 
-We use Apache Flink and Apache Spark as test cases. Basis keeps the Apache
-distribution fixed while rebuilding container images with updated Wolfi
-packages. We run cluster tests and scan each image alongside its upstream
-counterpart using the same vulnerability database.
+## Patching Between Engine Releases
+
+We use Apache Flink and Apache Spark as test cases. When Wolfi publishes
+a security fix for OpenJDK, we can rebuild either image with the patched
+Java runtime while keeping the Apache distribution and its bundled JARs
+intact.
+
+To shorten the time from a fix to a tested image, we check for package
+updates every 15 minutes. Before publication, we run
+[cluster tests](docs/verification.md) on Java 17 and 21 and scan the rebuilt
+image and its upstream counterpart using the same vulnerability database.
 
 ## Images
 

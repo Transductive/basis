@@ -23,6 +23,12 @@ Each suite writes logs and a results CSV under `dist/tests/smoke/` or
 
 ## Compare Images
 
+Start with the component named in a finding. A Wolfi package update can
+replace the OpenJDK runtime in a Flink image. The same rebuild preserves
+the JARs under `/opt/flink/lib`. If the affected code is in one of those
+JARs, the finding can remain in both images until the Apache distribution
+includes a fix.
+
 `mise run scan` builds the local images and reads their upstream digests
 from Bake. Mise provides Trivy for this task. The [scanner](../tools/basis/scan.go)
 refreshes the vulnerability and Java databases once, then scans every pair
